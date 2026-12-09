@@ -151,9 +151,7 @@ ll printTime(char c,int i,int j){
     }
 }
 
-int main(){
-    vector<string> input = grabInput();
-
+vector<vector<Cell>> initiateGrid(vector<string>& input){
     vector<vector<Cell>> grid(input.size(),vector<Cell>(input[0].size()));
     for(auto& cell:grid[0])cell.N_open=false;
     for(auto& cell:grid.back())cell.S_open=false;
@@ -161,13 +159,6 @@ int main(){
         grid[i][0].W_open=false;
         grid[i].back().E_open=false;
     }
-    vector<pair<int,int>> toCheck;
-
-    ll dotsAtBeggining=0;
-    for(string& s:input){
-        for(char c:s)if(c=='.')dotsAtBeggining++;
-    }
-
     for(int i=0;i<grid.size();i++){
         for(int j=0;j<grid[0].size();j++){
             char& character=input[i][j];
@@ -208,9 +199,22 @@ int main(){
                 cell.S_open=true;
                 cell.W_open=false;
             }
+        }
+    }
+    return grid;
+}
+vector<pair<int,int>> fillToCheck(vector<vector<Cell>>& grid){
+    vector<pair<int,int>> toCheck;
+    for(int i=0;i<grid.size();i++){
+        for(int j=0;j<grid[0].size();j++){
             toCheck.push_back({i,j});
         }
     }
+    return toCheck;
+}
+
+void initialApproach(vector<vector<Cell>>& grid){
+    vector<pair<int,int>> toCheck = fillToCheck(grid);
     
     while(toCheck.size()){
         auto [I,J]=toCheck.back();
@@ -223,7 +227,9 @@ int main(){
             tryPushNeighbours(toCheck,grid,I,J);
         }
     }
+}
 
+ll getAnsAndUpdateInput(vector<vector<Cell>>& grid,vector<string>& input){
     ll ans=0;
 
     for(int i=0;i<grid.size();i++){
@@ -232,22 +238,115 @@ int main(){
             Cell& cell = grid[i][j];
             c=cell.identifyChar();
             ll pt = printTime(c,i,j);
-            //cout<<c<<":"<<pt<<"\t";
             ans+=pt;
         }
-        //cout<<"\n";
     }
+    return ans;
+}
+
+struct DSU{
+    std::map<pair<int,int>,pair<int,int>> parent;
+    pair<int,int> find(pair<int,int> n){
+        if(parent.contains(n)){
+            if(parent[n]==n)return n;
+            parent[n]=parent[parent[n]];
+            return find(parent[n]);
+        }else{
+            parent[n]=n;
+            return n;
+        }
+    }
+    bool unite(pair<int,int> a,pair<int,int> b){
+        auto pa=find(a);
+        auto pb=find(b);
+        if(pa==pb)return false;
+        parent[pa]=pb;
+        return true;
+    }
+};
+
+void DSUApproach(vector<vector<Cell>>& grid){
+    DSU dsu;
+    for(int i=0;i<grid.size();i++){
+        for(int j=0;j<grid[0].size();j++){
+            Cell& cell=grid[i][j];
+            if(cell.done){
+                if(cell.N_open)dsu.unite({i,j},{i-1,j});
+                if(cell.E_open)dsu.unite({i,j},{i,j+1});
+                if(cell.S_open)dsu.unite({i,j},{i+1,j});
+                if(cell.W_open)dsu.unite({i,j},{i,j-1});
+            }
+        }
+    }
+    for(int i=0;i<grid.size()-1;i++){
+        for(int j=0;j<grid[0].size();j++){
+            Cell& cellN=grid[i][j];
+            Cell& cellS=grid[i+1][j];
+            if(cellN.done==false and cellS.done==false and dsu.find({i,j})==dsu.find({i+1,j})){
+                cellN.S_open=false;
+                cellS.N_open=false;
+            }
+        }
+    }
+    for(int i=0;i<grid.size();i++){
+        for(int j=0;j<grid[0].size()-1;j++){
+            Cell& cellW=grid[i][j];
+            Cell& cellE=grid[i][j+1];
+            if(cellW.done==false and cellE.done==false and dsu.find({i,j})==dsu.find({i,j+1})){
+                cellW.E_open=false;
+                cellE.W_open=false;
+            }
+        }
+    }
+}
+
+
+
+int main(){
+    vector<string> input = grabInput();
+
+    vector<vector<Cell>> grid = initiateGrid(input);
+
+
+
+
+    ll dotsPrevious=0;
+    for(string& s:input){
+        for(char c:s)if(c=='.')dotsPrevious++;
+    }
+
+    cout<<"\n\nDotst at the beggining: "<<dotsPrevious<<"\n";
+
+    while(true){
+        initialApproach(grid);
+        DSUApproach(grid);
+
+        getAnsAndUpdateInput(grid,input);
+        ll currentDots=0;
+        for(string& s:input){
+            for(char c:s)if(c=='.')currentDots++;
+        }
+        if(dotsPrevious==currentDots){
+            break;
+        }else{
+            cout<<"dots after a pass: "<<currentDots<<"\n";
+            dotsPrevious=currentDots;
+        }
+
+    }
+
+    ll ans=getAnsAndUpdateInput(grid,input);
+
+
+    cout<<"\n\n";
     for(auto& line:input){
         cout<<line<<"\n";
     }
 
-    ll dotsAfterOriginalSolution=0;
-    for(string& s:input){
-        for(char c:s)if(c=='.')dotsAfterOriginalSolution++;
-    }
 
-    cout<<"\n\nDotst at the beggining: "<<dotsAtBeggining<<"\n";
-    cout<<"Dotst after original solution: "<<dotsAfterOriginalSolution<<"\n";
+
+
+
 
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
 
