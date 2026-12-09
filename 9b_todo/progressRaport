@@ -1,0 +1,7 @@
+I'm guessing well be chipping down on the solution one idea at the time. Currently I believe that Union-find will help by making sure that connection doesn't connect the segment back with itself, but I don't think that will be enough. I guess we'll see. 
+
+Current progress:
+
+Dotst at the beggining:         13220
+Dotst after original solution:  1755
+
