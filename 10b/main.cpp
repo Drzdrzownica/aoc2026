@@ -8,6 +8,9 @@
 #include <map>
 #include <format>
 #include <deque>
+#include <chrono>
+#include <unordered_set>
+
 
 typedef long long ll;
 using namespace std;
@@ -39,9 +42,11 @@ vector<string> separateOnSpaces(string& s){
     return ans;
 }
 
-typedef vector<pair<int,int>> PositionGroup;
+typedef string PositionGroup;
 PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map){
-    for(auto& [i,j]:positions){
+    for(int I=0;I<positions.size();I+=2){
+        char& i=positions[I];
+        char& j=positions[I+1];
         if(map[i+di][j+dj]!='#'){
             i+=di;
             j+=dj;
@@ -54,16 +59,20 @@ ll mapSolution(vector<string>& map){
     PositionGroup starts;
     PositionGroup ends;
 
-    ll dots=0;
     for(int i=0;i<map.size();i++){
         for(int j=0;j<map[0].size();j++){
-            if(map[i][j]=='@')starts.push_back({i,j});
-            if(map[i][j]=='S')ends.push_back({i,j});
-            
+            if(map[i][j]=='@'){
+                starts.push_back(i);
+                starts.push_back(j);
+            }
+            if(map[i][j]=='S'){
+                ends.push_back(i);
+                ends.push_back(j);
+            }
         }
     }
 
-    std::set<PositionGroup> visited;
+    std::unordered_set<PositionGroup> visited;
     vector<pair<int,PositionGroup>> queue;
     queue.push_back({0,starts});
 
@@ -94,6 +103,9 @@ ll mapSolution(vector<string>& map){
 }
 
 int main(){
+
+    auto start = std::chrono::high_resolution_clock::now();
+
     vector<string> input = grabInput();
 
     vector<vector<string>> maps;
@@ -120,5 +132,7 @@ int main(){
 
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
 
+    auto end = std::chrono::high_resolution_clock::now();
+    std::cout<< "Took " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() <<" microseconds\n";
     return 0;
 }
