@@ -15,3 +15,4 @@ Anyway original algo takes 141065107 microseconds. Time to shave it down.
 59428562  - turning std::set to std::unordered_set. Nice improvement
 57067589  - turned vector queue to deque. Honestly within the margin of error.
 36138430  - earlier termination. Noticable. 
+25701521  - Made asynchronous. Not huge, but an undeniable improvement. 

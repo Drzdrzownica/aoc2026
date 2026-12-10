@@ -10,6 +10,7 @@
 #include <deque>
 #include <chrono>
 #include <unordered_set>
+#include <future>
 
 
 typedef long long ll;
@@ -127,13 +128,20 @@ int main(){
         maps.push_back(currentMap);
     }
     
-    ll ans=1;
+    
+    vector<std::future<ll>> partials;
     for(auto& map:maps){
-        ll temp = mapSolution(map);
+        partials.push_back(std::async(std::launch::async,[&map](){
+            return mapSolution(map);
+        }));
+    }
+    
+    ll ans=1;
+    for(auto& n:partials){
+        auto temp=n.get();
         cout<<"> "<< temp<< " <\n";
         ans*=temp;
     }
-
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
 
     auto end = std::chrono::high_resolution_clock::now();
