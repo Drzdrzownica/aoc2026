@@ -1,0 +1,8 @@
+There are hidden assumptions, iferences comming from the input as opposed to from the question statement.
+Namely all starting positions are confined to their own sections, and all sections in given maze are the same size.
+I think it's within the rules to keep it as is and work with those assumptions in mind.
+
+After solutin:
+It works, but it takes a minute.
+I think I can improve it. Notably I can increase the number of cashe hits by reducing the number of pointers in the PositionGroup datatype.
+I guess it's something to do later.
