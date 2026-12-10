@@ -73,29 +73,33 @@ ll mapSolution(vector<string>& map){
     }
 
     std::unordered_set<PositionGroup> visited;
-    vector<pair<int,PositionGroup>> queue;
-    queue.push_back({0,starts});
-
-    for(int i=0;true;i++){
-        auto [moves,positions]=queue[i];
-        if(positions==ends)return moves;
+    deque<pair<int,PositionGroup>> queue;
+    queue.push_back({1,starts});
+    visited.insert(starts);
+    while(true){
+        auto [moves,positions]=queue.front();
+        queue.pop_front();
         PositionGroup move_N=tryMove(-1,0,positions,map);
         PositionGroup move_E=tryMove(0,1,positions,map);
         PositionGroup move_S=tryMove(1,0,positions,map);
         PositionGroup move_W=tryMove(0,-1,positions,map);
         if(visited.contains(move_N)==false){
+            if(move_N==ends)return moves;
             visited.insert(move_N);
             queue.push_back({moves+1,move_N});
         }
         if(visited.contains(move_E)==false){
+            if(move_E==ends)return moves;
             visited.insert(move_E);
             queue.push_back({moves+1,move_E});
         }
         if(visited.contains(move_S)==false){
+            if(move_S==ends)return moves;
             visited.insert(move_S);
             queue.push_back({moves+1,move_S});
         }
         if(visited.contains(move_W)==false){
+            if(move_W==ends)return moves;
             visited.insert(move_W);
             queue.push_back({moves+1,move_W});
         }

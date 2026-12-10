@@ -10,6 +10,8 @@ I guess it's something to do later.
 After some thinking I'm not sure that PositionGroup uses that many pointers. It should store the pairs directly not point to them.
 Anyway original algo takes 141065107 microseconds. Time to shave it down.
 
-141065107 - oroginal
+141065107 - original
 119596665 - turning datatype to a string. Better but not enough
 59428562  - turning std::set to std::unordered_set. Nice improvement
+57067589  - turned vector queue to deque. Honestly within the margin of error.
+36138430  - earlier termination. Noticable. 
