@@ -1,0 +1,4 @@
+At the time of writing the program crashes after processing few over 100 out of 180 lines. And it takes a while to get there!
+Almost 99 seconds for 100 instructions (14 seconds for 90 instructions as a midway point)
+Meaning I have two pleaces in dire need of improvement: speed and space efficiency.
+Honestly I'm pessimistic about my chances but you don't know if you don't try.
