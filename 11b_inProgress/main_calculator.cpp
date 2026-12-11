@@ -58,6 +58,30 @@ bool meetsCondition(vector<string>& tokens,ll n,ll constant){
     return false;
 }
 
+ll phase2(ll n,vector<string>& input, vector<vector<ll>>& constants,int startAt){
+
+    std::vector<ll> current;
+    current.push_back(startAt);
+    std::vector<ll> next;
+
+    for(int i=startAt;i<input.size();i++){
+        auto& line=input[i];
+        vector<string> tokens=separateOnSpaces(line);
+        for(ll beforeUnOp:current){
+            ll afterUnOp=udnoOp(tokens,beforeUnOp,constants[i][0]);
+            if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.push_back(afterUnOp);
+            if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.push_back(beforeUnOp);
+        }
+
+        auto end = std::chrono::high_resolution_clock::now();
+        // cout<< "done:\t"<<i+1<<"\t/"<<input.size()<<"\tcurrent answer: "<< next.size()<<"\n";
+
+        swap(next,current);
+        next.resize(0);
+    }
+    return current.size();
+}
+
 int main(){
 
     auto start = std::chrono::high_resolution_clock::now();
@@ -80,11 +104,10 @@ int main(){
     std::vector<ll> current;
     current.push_back(2026);
     std::vector<ll> next;
-    current.reserve(1400000000);
-    next.reserve(1400000000);
 
+    int PHAZE1Size=70;
 
-    for(int i=0;i<input.size();i++){
+    for(int i=0;i<PHAZE1Size;i++){
         auto& line=input[i];
         vector<string> tokens=separateOnSpaces(line);
         for(ll beforeUnOp:current){
@@ -100,12 +123,38 @@ int main(){
         next.resize(0);
     }
 
-    cout<<"\n\n";
-    for(ll n:current){
-        cout<< n<<"\t";
+
+    std::vector<pair<ll,ll>> phase2progressRaport;
+    for(int i=0;i<10000;i++){
+        phase2progressRaport.push_back({(current.size()*i) / 10000,i});
+    }
+    reverse(phase2progressRaport.begin(),phase2progressRaport.end());
+
+
+    cout<<"\n";
+
+    ll ans = 0;
+    for(ll i=0;i<current.size();i++){
+        ll& n=current[i];
+        ans+=phase2(n,input,constants,PHAZE1Size);
+        if(phase2progressRaport.size() and phase2progressRaport.back().first==i){
+            cout<<"Phase 2:  "<<phase2progressRaport.back().second<<" / 10 000 done. Current answer: "<< ans<< "\n";
+            phase2progressRaport.pop_back();
+        }
     }
 
-    ll ans =current.size();
+
+
+
+
+
+
+    // cout<<"\n\n";
+    // for(ll n:current){
+    //     cout<< n<<"\t";
+    // }
+
+    // ll ans =current.size();
 
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
     auto end = std::chrono::high_resolution_clock::now();

@@ -54,3 +54,32 @@ done:	78	/133	current answer: 1082146794	 current runtime: 28585889 microseconds
 done:	79	/133	current answer: 1082146794	 current runtime: 29565373 microseconds
 Killed
 
+I tried separating the computation intp two phases. This was a silly idea but it wasn't a compleate waste. It helped me realize something.
+
+Phase 2:  0 / 10 000 done. Current answer: 571752
+Phase 2:  1 / 10 000 done. Current answer: 20054201400
+Phase 2:  2 / 10 000 done. Current answer: 40107831048
+Phase 2:  3 / 10 000 done. Current answer: 60161460696
+Phase 2:  4 / 10 000 done. Current answer: 80215662096
+Phase 2:  5 / 10 000 done. Current answer: 100269291744
+Phase 2:  6 / 10 000 done. Current answer: 120322921392
+Phase 2:  7 / 10 000 done. Current answer: 140377122792
+Phase 2:  8 / 10 000 done. Current answer: 160430752440
+Phase 2:  9 / 10 000 done. Current answer: 180484382088
+Phase 2:  10 / 10 000 done. Current answer: 200538583488
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
