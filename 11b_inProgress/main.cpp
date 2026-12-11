@@ -18,7 +18,7 @@ using namespace std;
 
 
 vector<string> grabInput(){
-    std::ifstream file("input");
+    std::ifstream file("input_real");
     std::string line;
 
     if (!file.is_open()) {
@@ -34,6 +34,15 @@ vector<string> grabInput(){
     return input;
 }
 
+void writeToFile(vector<string>& output,const string& fileName = "output"){
+    std::ofstream file(fileName);
+
+    for (const auto& line : output) {
+        file << line << '\n';
+    }
+    file.close();
+}
+
 vector<string> separateOnSpaces(string& s){
     vector<string> ans{""};
     for(char c:s){
@@ -43,18 +52,73 @@ vector<string> separateOnSpaces(string& s){
     return ans;
 }
 
-ll udnoOp(vector<string>& tokens,ll n,ll constant){
-    if(tokens[3]=="+")return n-constant;
+
+
+struct Operation{
+    bool isAddition; //then acc+A else A-acc
+    ll constant;
+    bool isConditional;
+    bool isConditionGreaterThan=false; //then > else <
+    ll conditionConstant=-1;
+
+    Operation(vector<string>& tokens){
+        if(tokens[3]=="+"){
+            isAddition=true;
+            constant=stoll(tokens[4]);
+        }
+        else{
+            isAddition=false;
+            constant=stoll(tokens[2]);
+        }
+        if(tokens.size()<6)isConditional=false;
+        else{
+            isConditional=true;
+            if(tokens[7]==">")isConditionGreaterThan=true;
+            else isConditionGreaterThan=false;
+            conditionConstant=stoll(tokens[8]);
+        }
+    }
+    string reconstruct_line(){
+        string ans="acc = ";
+        if(isAddition){
+            ans+= "acc + ";
+            ans+=to_string(constant);
+        }else{
+            ans+=to_string(constant);
+            ans+= " - acc";
+        }
+        if(isConditional){
+            if(isConditionGreaterThan){
+                ans+= " if acc > ";
+                ans+=to_string(conditionConstant);
+            }else{
+                ans+= " if acc < ";
+                ans+=to_string(conditionConstant);
+            }
+        }
+        return ans;
+    }
+};
+
+
+
+ll udnoOp(Operation& op,ll n){
+    if(op.isAddition)return n-op.constant;
     else{
+        n-=op.constant;
         n*=-1;
-        n+=constant;
+
+        //equal to 
+        //n*=-1;
+        //n+=op.constant;
         return n;
     }
 }
 
-bool meetsCondition(vector<string>& tokens,ll n,ll constant){
-    if(tokens[7]==">" and n>constant)return true;
-    if(tokens[7]=="<" and n<constant)return true;
+bool meetsCondition(Operation& op,ll n){
+    if(op.isConditional==false)return true;
+    if(op.isConditionGreaterThan        and n>op.conditionConstant)return true;
+    if(op.isConditionGreaterThan==false and n<op.conditionConstant)return true;
     return false;
 }
 
@@ -65,47 +129,50 @@ int main(){
 
     reverse(input.begin(),input.end());
 
-    vector<vector<ll>> constants;
+    vector<Operation> originalOperations;
     for(auto& line:input){
-        constants.push_back({});
         vector<string> tokens=separateOnSpaces(line);
-        for(auto& token:tokens){
-            try{
-                ll temp=stoll(token);
-                constants.back().push_back(temp);
-            }catch(...){}
+        originalOperations.push_back(Operation(tokens));
+    }
+
+    vector<Operation> operations;
+
+
+    for(int i=0;i<originalOperations.size();i++){
+        Operation& operation=originalOperations[i];
+        if(i==0 or operation.isConditional or operations.back().isConditional){
+            operations.push_back(operation);
+            continue;
+        }else{
+            auto& otherOp=operations.back();
+            if(otherOp.isAddition){
+                otherOp.constant+= operation.constant;
+                otherOp.isAddition=operation.isAddition;
+            }else{
+                if(operation.isAddition){
+                    otherOp.constant-=operation.constant;
+                }else{
+                    otherOp.constant-=operation.constant;
+                    otherOp.isAddition=true;
+                }
+            }
         }
     }
 
-    std::unordered_set<ll> current;
-    current.insert(2026);
-    std::unordered_set<ll> next;
 
-
-    for(int i=0;i<input.size();i++){
-        auto& line=input[i];
-        vector<string> tokens=separateOnSpaces(line);
-        for(ll beforeUnOp:current){
-            ll afterUnOp=udnoOp(tokens,beforeUnOp,constants[i][0]);
-            if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.insert(afterUnOp);
-            if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.insert(beforeUnOp);
-        }
-
-        auto end = std::chrono::high_resolution_clock::now();
-
-        cout<< "done:\t"<<i+1<<"\t/"<<input.size()<<"\tcurrent answer: "<< next.size()<<"\t current runtime: "<<std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() <<" microseconds\n";
-        swap(next,current);
-        next.clear();
+    reverse(operations.begin(),operations.end());
+    vector<string> output;
+    for(auto& op:operations){
+        output.push_back(op.reconstruct_line());
     }
 
-    cout<<"\n\n";
-    for(ll n:current){
-        cout<< n<<"\t";
+    for(auto& l:output){
+        cout<<l<<"\n";
     }
 
-    ll ans =current.size();
+    writeToFile(output);
 
-    std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
+    cout<<"\n in total "<<output.size()<<" lines\n";
     auto end = std::chrono::high_resolution_clock::now();
     std::cout<< "Took " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() <<" microseconds\n";
     return 0;

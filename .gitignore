@@ -1,5 +1,6 @@
 app
 input
+output
 
 # I have a habit of renamig real input to it when I rename 'input_test' to just 'input'
 input_real

@@ -2,3 +2,37 @@ At the time of writing the program crashes after processing few over 100 out of 
 Almost 99 seconds for 100 instructions (14 seconds for 90 instructions as a midway point)
 Meaning I have two pleaces in dire need of improvement: speed and space efficiency.
 Honestly I'm pessimistic about my chances but you don't know if you don't try.
+
+Here is a partial output so I can compare it later as the algo improves.
+
+done:	90	/180	current answer: 24915696	 current runtime: 13180710 microseconds
+done:	91	/180	current answer: 24915696	 current runtime: 15952581 microseconds
+done:	92	/180	current answer: 24915696	 current runtime: 18000221 microseconds
+done:	93	/180	current answer: 22916352	 current runtime: 20017507 microseconds
+done:	94	/180	current answer: 22916352	 current runtime: 21862501 microseconds
+done:	95	/180	current answer: 45490923	 current runtime: 26670249 microseconds
+done:	96	/180	current answer: 90397711	 current runtime: 40164971 microseconds
+done:	97	/180	current answer: 90397711	 current runtime: 55825176 microseconds
+done:	98	/180	current answer: 87979809	 current runtime: 69586756 microseconds
+done:	99	/180	current answer: 87979809	 current runtime: 81083960 microseconds
+done:	100	/180	current answer: 87979809	 current runtime: 94379654 microseconds
+done:	101	/180	current answer: 87685820	 current runtime: 109021132 microseconds
+done:	102	/180	current answer: 175371640	 current runtime: 142799745 microseconds
+done:	103	/180	current answer: 175371640	 current runtime: 177374924 microseconds
+Killed
+
+Here it is after collapsing equations. Better, but not by much, killed in basically the same spot, but it tookl 14 seconds less:
+
+done:	57	/134	current answer: 24915696	 current runtime: 13381752 microseconds
+done:	58	/134	current answer: 24915696	 current runtime: 16263365 microseconds
+done:	59	/134	current answer: 22916352	 current runtime: 18184565 microseconds
+done:	60	/134	current answer: 22916352	 current runtime: 20085776 microseconds
+done:	61	/134	current answer: 45490923	 current runtime: 24983487 microseconds
+done:	62	/134	current answer: 90397711	 current runtime: 37638270 microseconds
+done:	63	/134	current answer: 90397711	 current runtime: 53443111 microseconds
+done:	64	/134	current answer: 87979809	 current runtime: 66933470 microseconds
+done:	65	/134	current answer: 87979809	 current runtime: 79647567 microseconds
+done:	66	/134	current answer: 87685820	 current runtime: 95346806 microseconds
+done:	67	/134	current answer: 175371640	 current runtime: 128143440 microseconds
+done:	68	/134	current answer: 175371640	 current runtime: 163155799 microseconds
+Killed
