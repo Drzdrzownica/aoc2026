@@ -54,7 +54,8 @@ done:	78	/133	current answer: 1082146794	 current runtime: 28585889 microseconds
 done:	79	/133	current answer: 1082146794	 current runtime: 29565373 microseconds
 Killed
 
-I tried separating the computation intp two phases. This was a silly idea but it wasn't a compleate waste. It helped me realize something.
+I tried separating the computation intp two phases. This was a silly idea but it wasn't a compleate waste. It helped me realize something. 
+Anyway the following outcome, that is 0.1% was done in about 20 minutes. Eye-balling it would run to compleation in abouth half a month. But at least it's in sight.
 
 Phase 2:  0 / 10 000 done. Current answer: 571752
 Phase 2:  1 / 10 000 done. Current answer: 20054201400

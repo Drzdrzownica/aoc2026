@@ -82,7 +82,18 @@ ll phase2(ll n,vector<string>& input, vector<vector<ll>>& constants,int startAt)
     return current.size();
 }
 
+struct bafricationRange{
+    bool doesBifricate=false;
+    ll fromInclusive=LONG_LONG_MIN;
+    ll toInclusive=LONG_LONG_MAX;
+    ll mult=2;
+    bool isInRange(ll n){
+        return (n>=fromInclusive and n<=toInclusive);
+    }
+};
+
 int main(){
+    ll ans = 0;
 
     auto start = std::chrono::high_resolution_clock::now();
     vector<string> input = grabInput();
@@ -101,6 +112,64 @@ int main(){
         }
     }
 
+    vector<bafricationRange> alwaysBifricates(input.size());
+    //hardcoded. I can dynamic later but I'm tired man...
+    alwaysBifricates[0].doesBifricate=true;
+    alwaysBifricates[0].fromInclusive=-110705794448069;
+    alwaysBifricates[0].toInclusive=alwaysBifricates[0].fromInclusive+119431463951518-1;
+    for(int i=1;i<input.size();i++){
+        auto& line=input[i];
+        vector<string> tokens=separateOnSpaces(line);
+
+        alwaysBifricates[i]=alwaysBifricates[i-1];
+        if(constants[i].size()==2)alwaysBifricates[i].doesBifricate=true;
+        if(constants[i].size()==2)alwaysBifricates[i].mult*=2;
+        else alwaysBifricates[i].doesBifricate=true;
+
+        if(constants[i].size()==1 and tokens[3]=="+"){
+            alwaysBifricates[i].fromInclusive+=stoll(tokens[4]);
+            alwaysBifricates[i].toInclusive+=stoll(tokens[4]);
+        }
+        if(constants[i].size()==1 and tokens[3]=="-"){
+            alwaysBifricates[i].fromInclusive*=-1;
+            alwaysBifricates[i].toInclusive*=-1;
+            swap(alwaysBifricates[i].fromInclusive,alwaysBifricates[i].toInclusive);
+            alwaysBifricates[i].fromInclusive+=stoll(tokens[2]);
+            alwaysBifricates[i].toInclusive+=stoll(tokens[2]);
+        }
+        if(constants[i].size()==2 and tokens[3]=="+"){
+            ll tempFromInclusive;
+            ll tempToInclusive;
+            if(tokens[7]=="<"){
+                if(constants[i][0]<=0){
+                    alwaysBifricates[i].mult/=2;
+                    continue;
+                }
+                tempFromInclusive=constants[i][1];
+                tempToInclusive = tempFromInclusive + constants[i][0]-1;
+            }else if(tokens[7]==">"){
+                if(constants[i][0]>=0){
+                    alwaysBifricates[i].mult/=2;
+                    continue;
+                }
+                //by symmetry. I'm not sure if this is correct. But by now I'm not sure of my onw name.
+                tempToInclusive=constants[i][1];
+                tempFromInclusive = tempToInclusive - constants[i][0]+1;
+            }
+            alwaysBifricates[i].fromInclusive=max(alwaysBifricates[i].fromInclusive,tempFromInclusive);
+            alwaysBifricates[i].toInclusive = min(alwaysBifricates[i].toInclusive , tempToInclusive);
+        }
+        if(constants[i].size()==2 and tokens[3]=="-"){
+            //todo
+        }
+
+
+        if(alwaysBifricates[i].fromInclusive>alwaysBifricates[i].toInclusive){
+            alwaysBifricates[i].doesBifricate=false;
+            break;
+        }
+    }
+
     std::vector<ll> current;
     current.push_back(2026);
     std::vector<ll> next;
@@ -111,9 +180,13 @@ int main(){
         auto& line=input[i];
         vector<string> tokens=separateOnSpaces(line);
         for(ll beforeUnOp:current){
-            ll afterUnOp=udnoOp(tokens,beforeUnOp,constants[i][0]);
-            if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.push_back(afterUnOp);
-            if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.push_back(beforeUnOp);
+            if(alwaysBifricates[i].doesBifricate and alwaysBifricates[i].isInRange(beforeUnOp)){
+                ans+=alwaysBifricates[i].mult;
+            }else{
+                ll afterUnOp=udnoOp(tokens,beforeUnOp,constants[i][0]);
+                if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.push_back(afterUnOp);
+                if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.push_back(beforeUnOp);
+            }
         }
 
         auto end = std::chrono::high_resolution_clock::now();
@@ -133,7 +206,6 @@ int main(){
 
     cout<<"\n";
 
-    ll ans = 0;
     for(ll i=0;i<current.size();i++){
         ll& n=current[i];
         ans+=phase2(n,input,constants,PHAZE1Size);
