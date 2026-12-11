@@ -77,9 +77,11 @@ int main(){
         }
     }
 
-    std::unordered_set<ll> current;
-    current.insert(2026);
-    std::unordered_set<ll> next;
+    std::vector<ll> current;
+    current.push_back(2026);
+    std::vector<ll> next;
+    current.reserve(1400000000);
+    next.reserve(1400000000);
 
 
     for(int i=0;i<input.size();i++){
@@ -87,15 +89,15 @@ int main(){
         vector<string> tokens=separateOnSpaces(line);
         for(ll beforeUnOp:current){
             ll afterUnOp=udnoOp(tokens,beforeUnOp,constants[i][0]);
-            if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.insert(afterUnOp);
-            if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.insert(beforeUnOp);
+            if(constants[i].size()==1  or meetsCondition(tokens,afterUnOp ,constants[i][1])       )next.push_back(afterUnOp);
+            if(constants[i].size()==2 and meetsCondition(tokens,beforeUnOp,constants[i][1])==false)next.push_back(beforeUnOp);
         }
 
         auto end = std::chrono::high_resolution_clock::now();
 
         cout<< "done:\t"<<i+1<<"\t/"<<input.size()<<"\tcurrent answer: "<< next.size()<<"\t current runtime: "<<std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() <<" microseconds\n";
         swap(next,current);
-        next.clear();
+        next.resize(0);
     }
 
     cout<<"\n\n";

@@ -160,6 +160,15 @@ int main(){
     }
 
 
+
+
+    while(operations.back().isConditional==false){
+        operations.pop_back();
+    }
+
+
+
+
     reverse(operations.begin(),operations.end());
     vector<string> output;
     for(auto& op:operations){

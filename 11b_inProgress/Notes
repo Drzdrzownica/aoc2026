@@ -36,3 +36,21 @@ done:	66	/134	current answer: 87685820	 current runtime: 95346806 microseconds
 done:	67	/134	current answer: 175371640	 current runtime: 128143440 microseconds
 done:	68	/134	current answer: 175371640	 current runtime: 163155799 microseconds
 Killed
+
+
+Function inside an if statement is still a function!!! I mean in mathematical sense. What a silly realization XD. Because of that there will never be any collisions so I can freely swap set to an array:
+
+done:	68	/133	current answer: 175371640	 current runtime: 2752102 microseconds
+done:	69	/133	current answer: 350743280	 current runtime: 3562491 microseconds
+done:	70	/133	current answer: 350743280	 current runtime: 4210632 microseconds
+done:	71	/133	current answer: 701486560	 current runtime: 5836683 microseconds
+done:	72	/133	current answer: 641812310	 current runtime: 9333805 microseconds
+done:	73	/133	current answer: 641812310	 current runtime: 9968347 microseconds
+done:	74	/133	current answer: 1283624620	 current runtime: 12855135 microseconds
+done:	75	/133	current answer: 1248736649	 current runtime: 17765272 microseconds
+done:	76	/133	current answer: 1248736649	 current runtime: 18895540 microseconds
+done:	77	/133	current answer: 1196907139	 current runtime: 23860098 microseconds
+done:	78	/133	current answer: 1082146794	 current runtime: 28585889 microseconds
+done:	79	/133	current answer: 1082146794	 current runtime: 29565373 microseconds
+Killed
+
