@@ -16,3 +16,7 @@ Anyway original algo takes 141065107 microseconds. Time to shave it down.
 57067589  - turned vector queue to deque. Honestly within the margin of error.
 36138430  - earlier termination. Noticable. 
 25701521  - Made asynchronous. Not huge, but an undeniable improvement. 
+
+
+I tried meet-in-the-middle approach. It didn't work; it was way too slow and used too much memory.
+I kind of expected that would happen but wanted to try anyway.

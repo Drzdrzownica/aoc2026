@@ -1,0 +1,205 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <set>
+#include <cmath>
+#include <map>
+#include <format>
+#include <deque>
+#include <chrono>
+#include <unordered_set>
+#include <future>
+#include <unordered_map>
+
+
+typedef long long ll;
+using namespace std;
+
+
+vector<string> grabInput(){
+    std::ifstream file("input");
+    std::string line;
+
+    if (!file.is_open()) {
+        std::cerr << "Could not open file!\n";
+        throw;
+    }
+
+    vector<string> input;
+    while (std::getline(file,line)){
+        input.push_back(line);
+    }
+    file.close();
+    return input;
+}
+
+vector<string> separateOnSpaces(string& s){
+    vector<string> ans{""};
+    for(char c:s){
+        if(c==' ')ans.push_back("");
+        else ans.back().push_back(c);
+    }
+    return ans;
+}
+
+typedef string PositionGroup;
+PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map){
+    for(size_t I=0;I<positions.size();I+=2){
+        char& i=positions[I];
+        char& j=positions[I+1];
+        if(map[i+di][j+dj]!='#'){
+            i+=di;
+            j+=dj;
+        }
+    }
+    return positions;
+}
+
+PositionGroup applyUnmoves(int di,int dj,vector<int>& canMoveBack,int I,PositionGroup ans){
+    for(int k=0;I>0;k++,I/=2){
+        if(I%2){
+            char& i = ans[canMoveBack[k]];
+            char& j = ans[canMoveBack[k]+1];
+            i-=di;
+            j-=dj;
+        }
+    }
+    return ans;
+}
+
+void tryUnMove(int di,int dj,PositionGroup positions,vector<string>& map,vector<PositionGroup>& directUnMoves){
+    vector<int> canMoveBack;
+    bool flag=false;
+    for(size_t I=0;I<positions.size();I+=2){
+        char& i=positions[I];
+        char& j=positions[I+1];
+        if(map[i+di][j+dj]!='#' and map[i-di][j-dj]=='#')return;
+        else if(map[i+di][j+dj]!='#' and map[i-di][j-dj]!='#'){
+            i-=di;
+            j-=dj;
+            flag=true;
+        }else if(map[i+di][j+dj]=='#' and map[i-di][j-dj]!='#'){
+            canMoveBack.push_back(I);
+        }
+    }
+    if(flag)directUnMoves.push_back(positions);
+    for(int I=1;I<pow(2,canMoveBack.size());I++){
+        directUnMoves.push_back(applyUnmoves(di,dj,canMoveBack,I,positions));
+    }
+}
+
+ll mapSolution(vector<string>& map){
+    PositionGroup starts;
+    PositionGroup ends;
+
+    for(size_t i=0;i<map.size();i++){
+        for(size_t j=0;j<map[0].size();j++){
+            if(map[i][j]=='@'){
+                starts.push_back(i);
+                starts.push_back(j);
+            }
+            if(map[i][j]=='S'){
+                ends.push_back(i);
+                ends.push_back(j);
+            }
+        }
+    }
+
+    std::unordered_map<PositionGroup,int> visited;
+    deque<pair<int,PositionGroup>> queue;
+    queue.push_back({1,starts});
+    queue.push_back({-1,ends});
+    visited[starts]=1;
+    visited[ends]=-1;
+    while(true){
+        auto [moves,positions]=queue.front();
+        queue.pop_front();
+        if(moves>0){
+            vector<PositionGroup> directMoves;
+            
+            directMoves.push_back(tryMove(-1, 0,positions,map));
+            directMoves.push_back(tryMove( 0, 1,positions,map));
+            directMoves.push_back(tryMove( 1, 0,positions,map));
+            directMoves.push_back(tryMove( 0,-1,positions,map));
+            
+            for(auto& potentialPosition:directMoves){
+                if(visited.contains(potentialPosition)==false){
+                    visited[potentialPosition]=moves+1;
+                    queue.push_back({moves+1,potentialPosition});
+                }else{
+                    auto& m=visited[potentialPosition];
+                    if(m<0)return moves-m-1;
+                }
+            }
+        }else{
+            vector<PositionGroup> directUnMoves;
+
+            tryUnMove(-1, 0,positions,map,directUnMoves);
+            tryUnMove( 0, 1,positions,map,directUnMoves);
+            tryUnMove( 1, 0,positions,map,directUnMoves);
+            tryUnMove( 0,-1,positions,map,directUnMoves);
+
+            for(auto& potentialPosition:directUnMoves){
+                if(visited.contains(potentialPosition)==false){
+                    visited[potentialPosition]=moves-1;
+                    queue.push_back({moves-1,potentialPosition});
+                }else{
+                    auto& m=visited[potentialPosition];
+                    if(m>0)return m-moves-1;
+                }
+            }
+        }
+    }
+}
+
+int main(){
+
+    auto start = std::chrono::high_resolution_clock::now();
+
+    vector<string> input = grabInput();
+
+    vector<vector<string>> maps;
+
+    {
+        vector<string> currentMap;
+        for(auto& line:input){
+            if(line.size()){
+                currentMap.push_back(line);
+            }else{
+                maps.push_back(currentMap);
+                currentMap.resize(0);
+            }
+        }
+        maps.push_back(currentMap);
+    }
+    
+    
+    vector<std::future<ll>> partials;
+    for(auto& map:maps){
+        partials.push_back(std::async(std::launch::async,[&map](){
+            auto tempStart = std::chrono::high_resolution_clock::now();
+
+            auto tempAns = mapSolution(map);
+            auto tempEnd = std::chrono::high_resolution_clock::now();
+            auto microsec = std::chrono::duration_cast<std::chrono::microseconds>(tempEnd - tempStart).count();
+            std::cout<< "Map with answer " <<tempAns<< " Took \t" << microsec <<"\t microseconds\n";
+            return tempAns;
+        }));
+    }
+    
+    ll ans=1;
+    for(auto& n:partials){
+        auto temp=n.get();
+        //cout<<"> "<< temp<< " <\n";
+        ans*=temp;
+    }
+    std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
+
+    auto end = std::chrono::high_resolution_clock::now();
+    auto microsec = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
+    auto secs = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
+    std::cout<< "Took " << microsec <<" microseconds ("<<secs<<" seconds)\n";
+    return 0;
+}
