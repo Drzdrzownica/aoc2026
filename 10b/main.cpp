@@ -2,14 +2,8 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include <algorithm>
-#include <set>
 #include <cmath>
-#include <map>
-#include <format>
-#include <deque>
 #include <chrono>
-#include <unordered_set>
 #include <future>
 #include <unordered_map>
 
@@ -45,7 +39,7 @@ vector<string> separateOnSpaces(string& s){
 }
 
 typedef string PositionGroup;
-PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map){
+PositionGroup tryMove(const int& di,const int& dj,PositionGroup positions,const vector<string>& map){
     for(size_t I=0;I<positions.size();I+=2){
         char& i=positions[I];
         char& j=positions[I+1];
@@ -57,7 +51,7 @@ PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map)
     return positions;
 }
 
-PositionGroup applyUnmoves(int di,int dj,vector<int>& canMoveBack,int I,PositionGroup ans){
+PositionGroup applyUnmoves(const int& di,const int& dj,vector<int>& canMoveBack,int I,PositionGroup ans){
     for(int k=0;I>0;k++,I/=2){
         if(I%2){
             char& i = ans[canMoveBack[k]];
@@ -69,7 +63,7 @@ PositionGroup applyUnmoves(int di,int dj,vector<int>& canMoveBack,int I,Position
     return ans;
 }
 
-void tryUnMove(int di,int dj,PositionGroup positions,vector<string>& map,vector<PositionGroup>& directUnMoves){
+void tryUnMove(const int& di,const int& dj,PositionGroup positions,const vector<string>& map,vector<PositionGroup>& directUnMoves){
     vector<int> canMoveBack;
     bool flag=false;
     for(size_t I=0;I<positions.size();I+=2){
@@ -90,7 +84,7 @@ void tryUnMove(int di,int dj,PositionGroup positions,vector<string>& map,vector<
     }
 }
 
-ll mapSolution(vector<string>& map){
+ll mapSolution(const vector<string>& map){
     PositionGroup starts;
     PositionGroup ends;
 
@@ -118,7 +112,7 @@ ll mapSolution(vector<string>& map){
     visited[ends]=-1;
     while(true){
         if((currentBackwardQueue.size()*50)<(currentForwardQueue.size())){
-            for(auto [moves,positions]:currentBackwardQueue){
+            for(const auto& [moves,positions]:currentBackwardQueue){
                 vector<PositionGroup> directUnMoves;
 
                 tryUnMove(-1, 0,positions,map,directUnMoves);
@@ -128,11 +122,12 @@ ll mapSolution(vector<string>& map){
 
 
                 for(auto& potentialPosition:directUnMoves){
-                    if(visited.contains(potentialPosition)==false){
+                    const auto& it = visited.find(potentialPosition);
+                    if(it==visited.end()){
                         visited[potentialPosition]=moves-1;
                         nextBackwardQueue.push_back({moves-1,potentialPosition});
                     }else{
-                        auto& m=visited[potentialPosition];
+                        const auto& m=it->second;
                         if(m>0)return m-moves-1;
                     }
                 }
@@ -140,19 +135,21 @@ ll mapSolution(vector<string>& map){
             currentBackwardQueue.resize(0);
             swap(currentBackwardQueue,nextBackwardQueue);
         }else{
-            for(auto [moves,positions]:currentForwardQueue){
+            for(const auto& [moves,positions]:currentForwardQueue){
                 vector<PositionGroup> directMoves;
+                directMoves.reserve(4);
                 directMoves.push_back(tryMove(-1, 0,positions,map));
                 directMoves.push_back(tryMove( 0, 1,positions,map));
                 directMoves.push_back(tryMove( 1, 0,positions,map));
                 directMoves.push_back(tryMove( 0,-1,positions,map));
                 
-                for(auto& potentialPosition:directMoves){
-                    if(visited.contains(potentialPosition)==false){
+                for(const auto& potentialPosition:directMoves){
+                    const auto& it = visited.find(potentialPosition);
+                    if(it==visited.end()){
                         visited[potentialPosition]=moves+1;
                         nextForwardQueue.push_back({moves+1,potentialPosition});
                     }else{
-                        auto& m=visited[potentialPosition];
+                        const auto& m=it->second;
                         if(m<0)return moves-m-1;
                     }
                 }
