@@ -11,6 +11,7 @@
 #include <chrono>
 #include <unordered_set>
 #include <future>
+#include <unordered_map>
 
 
 typedef long long ll;
@@ -45,7 +46,7 @@ vector<string> separateOnSpaces(string& s){
 
 typedef string PositionGroup;
 PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map){
-    for(int I=0;I<positions.size();I+=2){
+    for(size_t I=0;I<positions.size();I+=2){
         char& i=positions[I];
         char& j=positions[I+1];
         if(map[i+di][j+dj]!='#'){
@@ -56,12 +57,45 @@ PositionGroup tryMove(int di,int dj,PositionGroup positions,vector<string>& map)
     return positions;
 }
 
+PositionGroup applyUnmoves(int di,int dj,vector<int>& canMoveBack,int I,PositionGroup ans){
+    for(int k=0;I>0;k++,I/=2){
+        if(I%2){
+            char& i = ans[canMoveBack[k]];
+            char& j = ans[canMoveBack[k]+1];
+            i-=di;
+            j-=dj;
+        }
+    }
+    return ans;
+}
+
+void tryUnMove(int di,int dj,PositionGroup positions,vector<string>& map,vector<PositionGroup>& directUnMoves){
+    vector<int> canMoveBack;
+    bool flag=false;
+    for(size_t I=0;I<positions.size();I+=2){
+        char& i=positions[I];
+        char& j=positions[I+1];
+        if(map[i+di][j+dj]!='#' and map[i-di][j-dj]=='#')return;
+        else if(map[i+di][j+dj]!='#' and map[i-di][j-dj]!='#'){
+            i-=di;
+            j-=dj;
+            flag=true;
+        }else if(map[i+di][j+dj]=='#' and map[i-di][j-dj]!='#'){
+            canMoveBack.push_back(I);
+        }
+    }
+    if(flag)directUnMoves.push_back(positions);
+    for(int I=1;I<pow(2,canMoveBack.size());I++){
+        directUnMoves.push_back(applyUnmoves(di,dj,canMoveBack,I,positions));
+    }
+}
+
 ll mapSolution(vector<string>& map){
     PositionGroup starts;
     PositionGroup ends;
 
-    for(int i=0;i<map.size();i++){
-        for(int j=0;j<map[0].size();j++){
+    for(size_t i=0;i<map.size();i++){
+        for(size_t j=0;j<map[0].size();j++){
             if(map[i][j]=='@'){
                 starts.push_back(i);
                 starts.push_back(j);
@@ -73,36 +107,58 @@ ll mapSolution(vector<string>& map){
         }
     }
 
-    std::unordered_set<PositionGroup> visited;
-    deque<pair<int,PositionGroup>> queue;
-    queue.push_back({1,starts});
-    visited.insert(starts);
+    std::unordered_map<PositionGroup,int> visited;
+    vector<pair<int,PositionGroup>> currentForwardQueue;
+    vector<pair<int,PositionGroup>> nextForwardQueue;
+    vector<pair<int,PositionGroup>> currentBackwardQueue;
+    vector<pair<int,PositionGroup>> nextBackwardQueue;
+    currentForwardQueue.push_back({1,starts});
+    currentBackwardQueue.push_back({-1,ends});
+    visited[starts]=1;
+    visited[ends]=-1;
     while(true){
-        auto [moves,positions]=queue.front();
-        queue.pop_front();
-        PositionGroup move_N=tryMove(-1,0,positions,map);
-        PositionGroup move_E=tryMove(0,1,positions,map);
-        PositionGroup move_S=tryMove(1,0,positions,map);
-        PositionGroup move_W=tryMove(0,-1,positions,map);
-        if(visited.contains(move_N)==false){
-            if(move_N==ends)return moves;
-            visited.insert(move_N);
-            queue.push_back({moves+1,move_N});
-        }
-        if(visited.contains(move_E)==false){
-            if(move_E==ends)return moves;
-            visited.insert(move_E);
-            queue.push_back({moves+1,move_E});
-        }
-        if(visited.contains(move_S)==false){
-            if(move_S==ends)return moves;
-            visited.insert(move_S);
-            queue.push_back({moves+1,move_S});
-        }
-        if(visited.contains(move_W)==false){
-            if(move_W==ends)return moves;
-            visited.insert(move_W);
-            queue.push_back({moves+1,move_W});
+        if(currentBackwardQueue.size()<currentForwardQueue.size()){
+            for(auto [moves,positions]:currentBackwardQueue){
+                vector<PositionGroup> directUnMoves;
+
+                tryUnMove(-1, 0,positions,map,directUnMoves);
+                tryUnMove( 0, 1,positions,map,directUnMoves);
+                tryUnMove( 1, 0,positions,map,directUnMoves);
+                tryUnMove( 0,-1,positions,map,directUnMoves);
+
+
+                for(auto& potentialPosition:directUnMoves){
+                    if(visited.contains(potentialPosition)==false){
+                        visited[potentialPosition]=moves-1;
+                        nextBackwardQueue.push_back({moves-1,potentialPosition});
+                    }else{
+                        auto& m=visited[potentialPosition];
+                        if(m>0)return m-moves-1;
+                    }
+                }
+            }
+            currentBackwardQueue.resize(0);
+            swap(currentBackwardQueue,nextBackwardQueue);
+        }else{
+            for(auto [moves,positions]:currentForwardQueue){
+                vector<PositionGroup> directMoves;
+                directMoves.push_back(tryMove(-1, 0,positions,map));
+                directMoves.push_back(tryMove( 0, 1,positions,map));
+                directMoves.push_back(tryMove( 1, 0,positions,map));
+                directMoves.push_back(tryMove( 0,-1,positions,map));
+                
+                for(auto& potentialPosition:directMoves){
+                    if(visited.contains(potentialPosition)==false){
+                        visited[potentialPosition]=moves+1;
+                        nextForwardQueue.push_back({moves+1,potentialPosition});
+                    }else{
+                        auto& m=visited[potentialPosition];
+                        if(m<0)return moves-m-1;
+                    }
+                }
+            }
+            currentForwardQueue.resize(0);
+            swap(currentForwardQueue,nextForwardQueue);
         }
     }
 }
@@ -132,19 +188,27 @@ int main(){
     vector<std::future<ll>> partials;
     for(auto& map:maps){
         partials.push_back(std::async(std::launch::async,[&map](){
-            return mapSolution(map);
+            auto tempStart = std::chrono::high_resolution_clock::now();
+
+            auto tempAns = mapSolution(map);
+            auto tempEnd = std::chrono::high_resolution_clock::now();
+            auto microsec = std::chrono::duration_cast<std::chrono::microseconds>(tempEnd - tempStart).count();
+            std::cout<< "Map with answer " <<tempAns<< " Took \t" << microsec <<"\t microseconds\n";
+            return tempAns;
         }));
     }
     
     ll ans=1;
     for(auto& n:partials){
         auto temp=n.get();
-        cout<<"> "<< temp<< " <\n";
+        //cout<<"> "<< temp<< " <\n";
         ans*=temp;
     }
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
 
     auto end = std::chrono::high_resolution_clock::now();
-    std::cout<< "Took " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() <<" microseconds\n";
+    auto microsec = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
+    auto secs = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
+    std::cout<< "Took " << microsec <<" microseconds ("<<secs<<" seconds)\n";
     return 0;
 }
