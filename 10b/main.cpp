@@ -6,6 +6,8 @@
 #include <chrono>
 #include <future>
 #include <unordered_map>
+#include <queue>
+#include <unordered_set>
 
 
 typedef long long ll;
@@ -51,38 +53,23 @@ PositionGroup tryMove(const int& di,const int& dj,PositionGroup positions,const 
     return positions;
 }
 
-PositionGroup applyUnmoves(const int& di,const int& dj,vector<int>& canMoveBack,int I,PositionGroup ans){
-    for(int k=0;I>0;k++,I/=2){
-        if(I%2){
-            char& i = ans[canMoveBack[k]];
-            char& j = ans[canMoveBack[k]+1];
-            i-=di;
-            j-=dj;
-        }
-    }
-    return ans;
-}
 
-void tryUnMove(const int& di,const int& dj,PositionGroup positions,const vector<string>& map,vector<PositionGroup>& directUnMoves){
-    vector<int> canMoveBack;
-    bool flag=false;
-    for(size_t I=0;I<positions.size();I+=2){
-        char& i=positions[I];
-        char& j=positions[I+1];
-        if(map[i+di][j+dj]!='#' and map[i-di][j-dj]=='#')return;
-        else if(map[i+di][j+dj]!='#' and map[i-di][j-dj]!='#'){
-            i-=di;
-            j-=dj;
-            flag=true;
-        }else if(map[i+di][j+dj]=='#' and map[i-di][j-dj]!='#'){
-            canMoveBack.push_back(I);
+struct PositionObject{
+    int priority=0;
+    int distanceFromStart=0;
+    PositionGroup position="";
+    void calculatePriority(const string& ending){
+        priority=distanceFromStart;
+        int maxDist=0;
+        for(size_t i=0;i<ending.size();i+=2){
+            maxDist=max(maxDist,abs(position[i]-ending[i])+abs(position[i+1]-ending[i+1]));
         }
+        priority+=maxDist;
     }
-    if(flag)directUnMoves.push_back(positions);
-    for(int I=1;I<pow(2,canMoveBack.size());I++){
-        directUnMoves.push_back(applyUnmoves(di,dj,canMoveBack,I,positions));
-    }
-}
+
+    auto operator<=>(const PositionObject&) const = default;
+
+};
 
 ll mapSolution(const vector<string>& map){
     PositionGroup starts;
@@ -101,61 +88,28 @@ ll mapSolution(const vector<string>& map){
         }
     }
 
-    std::unordered_map<PositionGroup,int> visited;
-    vector<pair<int,PositionGroup>> currentForwardQueue;
-    vector<pair<int,PositionGroup>> nextForwardQueue;
-    vector<pair<int,PositionGroup>> currentBackwardQueue;
-    vector<pair<int,PositionGroup>> nextBackwardQueue;
-    currentForwardQueue.push_back({1,starts});
-    currentBackwardQueue.push_back({-1,ends});
-    visited[starts]=1;
-    visited[ends]=-1;
+    std::unordered_set<PositionGroup> visited;
+    std::priority_queue<PositionObject,vector<PositionObject>,std::greater<PositionObject>> pq;
+    pq.push({0,0,starts});
+    visited.insert(starts);
     while(true){
-        if((currentBackwardQueue.size()*50)<(currentForwardQueue.size())){
-            for(const auto& [moves,positions]:currentBackwardQueue){
-                vector<PositionGroup> directUnMoves;
-
-                tryUnMove(-1, 0,positions,map,directUnMoves);
-                tryUnMove( 0, 1,positions,map,directUnMoves);
-                tryUnMove( 1, 0,positions,map,directUnMoves);
-                tryUnMove( 0,-1,positions,map,directUnMoves);
-
-
-                for(auto& potentialPosition:directUnMoves){
-                    const auto& it = visited.find(potentialPosition);
-                    if(it==visited.end()){
-                        visited[potentialPosition]=moves-1;
-                        nextBackwardQueue.push_back({moves-1,potentialPosition});
-                    }else{
-                        const auto& m=it->second;
-                        if(m>0)return m-moves-1;
-                    }
-                }
-            }
-            currentBackwardQueue.resize(0);
-            swap(currentBackwardQueue,nextBackwardQueue);
-        }else{
-            for(const auto& [moves,positions]:currentForwardQueue){
-                vector<PositionGroup> directMoves;
-                directMoves.reserve(4);
-                directMoves.push_back(tryMove(-1, 0,positions,map));
-                directMoves.push_back(tryMove( 0, 1,positions,map));
-                directMoves.push_back(tryMove( 1, 0,positions,map));
-                directMoves.push_back(tryMove( 0,-1,positions,map));
+        PositionObject current=pq.top();
+        pq.pop();
+        PositionGroup positions=current.position;
+        vector<PositionGroup> directMoves;
+        directMoves.reserve(4);
+        directMoves.push_back(tryMove(-1, 0,positions,map));
+        directMoves.push_back(tryMove( 0, 1,positions,map));
+        directMoves.push_back(tryMove( 1, 0,positions,map));
+        directMoves.push_back(tryMove( 0,-1,positions,map));
                 
-                for(const auto& potentialPosition:directMoves){
-                    const auto& it = visited.find(potentialPosition);
-                    if(it==visited.end()){
-                        visited[potentialPosition]=moves+1;
-                        nextForwardQueue.push_back({moves+1,potentialPosition});
-                    }else{
-                        const auto& m=it->second;
-                        if(m<0)return moves-m-1;
-                    }
-                }
-            }
-            currentForwardQueue.resize(0);
-            swap(currentForwardQueue,nextForwardQueue);
+        for(const auto& potentialPosition:directMoves){
+            if(visited.contains(potentialPosition))continue;
+            if(potentialPosition==ends)return current.distanceFromStart+1;
+            PositionObject insertable{0,current.distanceFromStart+1,potentialPosition};
+            insertable.calculatePriority(ends);
+            visited.insert(potentialPosition);
+            pq.push(insertable);
         }
     }
 }

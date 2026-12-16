@@ -19,3 +19,4 @@ Anyway, original algo takes 141065107 microseconds. Time to shave it down.
 9203780   - What is the middle anyway? Xd. Meet-in-the-middle approach, but I adjusted for asymmetry of operations by not using the actual middle.
 7647301   - Tweaked parameters. Improvement doesn't seem to come from noise, but it's not really a reliable method of speeding up code. I could work out some heuristics, and calculate based on that, but it seems good enough.
 7047430   - Small tweaks I would expect the compiler to find anyway, like reducing double-lookup into map and changing variable type to const, so the change in speed is within noise level.
+2457984   - Changed approach again.
