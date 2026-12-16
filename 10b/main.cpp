@@ -117,7 +117,7 @@ ll mapSolution(vector<string>& map){
     visited[starts]=1;
     visited[ends]=-1;
     while(true){
-        if(currentBackwardQueue.size()<currentForwardQueue.size()){
+        if((currentBackwardQueue.size()*50)<(currentForwardQueue.size())){
             for(auto [moves,positions]:currentBackwardQueue){
                 vector<PositionGroup> directUnMoves;
 

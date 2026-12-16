@@ -17,3 +17,4 @@ Anyway original algo takes 141065107 microseconds. Time to shave it down.
 36138430  - earlier termination. Noticable. 
 25701521  - Made asynchronous. Not huge, but an undeniable improvement. 
 9203780   - What is the middle anyway? Xd. Meet-in-the-middle approach, but I adjusted for asymetry of operations by not using the actual middle.
+7647301   - Tweaked parameters. Improvement doesn't seem to come from noise, but it's not really a reliable method of speeding up code. I could work out some heuristics, and calculate based on that, but it seems good enough.
