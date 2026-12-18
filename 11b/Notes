@@ -1,7 +1,7 @@
-At the time of writing the program crashes after processing few over 100 out of 180 lines. And it takes a while to get there!
+At the time of writing, the program crashes after processing a few over 100 out of 180 lines. And it takes a while to get there!
 Almost 99 seconds for 100 instructions (14 seconds for 90 instructions as a midway point)
-Meaning I have two pleaces in dire need of improvement: speed and space efficiency.
-Honestly I'm pessimistic about my chances but you don't know if you don't try.
+Meaning I have two places in dire need of improvement: speed and space efficiency.
+Honestly, I'm pessimistic about my chances, but you don't know if you don't try.
 
 Here is a partial output so I can compare it later as the algo improves.
 
@@ -21,7 +21,7 @@ done:	102	/180	current answer: 175371640	 current runtime: 142799745 microsecond
 done:	103	/180	current answer: 175371640	 current runtime: 177374924 microseconds
 Killed
 
-Here it is after collapsing equations. Better, but not by much, killed in basically the same spot, but it tookl 14 seconds less:
+Here it is after collapsing equations. Better, but not by much, killed in basically the same spot, but it took 14 seconds less:
 
 done:	57	/134	current answer: 24915696	 current runtime: 13381752 microseconds
 done:	58	/134	current answer: 24915696	 current runtime: 16263365 microseconds
@@ -38,7 +38,7 @@ done:	68	/134	current answer: 175371640	 current runtime: 163155799 microseconds
 Killed
 
 
-Function inside an if statement is still a function!!! I mean in mathematical sense. What a silly realization XD. Because of that there will never be any collisions so I can freely swap set to an array:
+A function inside an if statement is still a function!!! I mean in a mathematical sense. What a silly realization XD. Because of that, there will never be any collisions, so I can freely swap set to an array:
 
 done:	68	/133	current answer: 175371640	 current runtime: 2752102 microseconds
 done:	69	/133	current answer: 350743280	 current runtime: 3562491 microseconds
@@ -54,8 +54,8 @@ done:	78	/133	current answer: 1082146794	 current runtime: 28585889 microseconds
 done:	79	/133	current answer: 1082146794	 current runtime: 29565373 microseconds
 Killed
 
-I tried separating the computation intp two phases. This was a silly idea but it wasn't a compleate waste. It helped me realize some things. 
-Anyway the following outcome, that is 0.1% was done in about 20 minutes. Eye-balling it would run to compleation in abouth half a month. But at least it's in sight.
+I tried separating the computation into two phases. This was a silly idea, but it wasn't a complete waste. It helped me realize some things. 
+Anyway, the following outcome, that is 0.1% was done in about 20 minutes. Eye-balling, it would run to completion in about half a month. But at least it's in sight.
 
 Phase 2:  0 / 10 000 done. Current answer: 571752
 Phase 2:  1 / 10 000 done. Current answer: 20054201400
@@ -72,11 +72,11 @@ Phase 2:  10 / 10 000 done. Current answer: 200538583488
 
 
 Success!!! 
-I had the idea to transform the ranges instead on the number itself, but it took me a while to realize how fast it would run.
-For some reason It got into my head that each bifrication would roughly double the amount of ranges.
-I was actually excided to try "meet in the middle" approach since this would be my first time, so it's kind of a dissapointment.
+I had the idea of transforming the ranges instead of the number itself, but it took me a while to realize how fast it would run.
+For some reason, it got into my head that each bifurcation would roughly double the number of ranges.
+I was actually excited to try the "meet in the middle" approach since this would be my first time, so it's kind of a disappointment.
 But I solved it so I shouldn't complain too much.
-Oh, and btw I found a bug in my "second phase" approach, so I son't think it would have produced a correct answer.
+Oh, and btw, I found a bug in my "second phase" approach, so I don't think it would have produced a correct answer.
 
 
 

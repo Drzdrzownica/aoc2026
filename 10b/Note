@@ -1,5 +1,5 @@
 There are hidden assumptions, inferences coming from the input as opposed to from the question statement.
-Namely, all starting positions are confined to their own sections, and all sections in given maze are the same size.
+Namely, all starting positions are confined to their own sections, and all sections in a given maze are the same size.
 I think it's within the rules to keep it as is and work with those assumptions in mind.
 
 After solution:
@@ -8,7 +8,7 @@ I think I can improve it. Notably, I can increase the number of cache hits by re
 I guess it's something to do later.
 
 After some thinking, I'm not sure that PositionGroup uses that many pointers. It should store the pairs directly, not point to them.
-Anyway, original algo takes 141065107 microseconds. Time to shave it down.
+Anyway, the original algo takes 141065107 microseconds. Time to shave it down.
 
 141065107 - original
 119596665 - turning datatype to a string. Better but not enough

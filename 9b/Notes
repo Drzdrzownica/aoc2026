@@ -1,0 +1,10 @@
+I'm guessing we'll be chipping down on the solution one idea at a time. Currently, I believe that Union-find will help by making sure that the connection doesn't connect the segment back with itself, but I don't think that will be enough. I guess we'll see. 
+
+Current progress:
+
+Dots at the beginning:         13220
+Dots after original solution:  1755
+Original+DSU:                   1220
+Original+DSU on a loop:         0 !!!!!!!
+
+It worked somehow. I hoped it would, but I wasn't certain if it would be enough. But it was. I'll take it.
