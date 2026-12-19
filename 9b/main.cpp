@@ -2,11 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include <algorithm>
-#include <set>
-#include <cmath>
 #include <map>
-#include <format>
 
 typedef long long ll;
 using namespace std;
@@ -27,15 +23,6 @@ vector<string> grabInput(){
     }
     file.close();
     return input;
-}
-
-vector<string> separateOnSpaces(string& s){
-    vector<string> ans{""};
-    for(char c:s){
-        if(c==' ')ans.push_back("");
-        else ans.back().push_back(c);
-    }
-    return ans;
 }
 
 
@@ -96,9 +83,9 @@ struct Cell{
 
 void tryPushNeighbours(vector<pair<int,int>>& toCheck,vector<vector<Cell>>& grid,int I,int J){
     if(I>0)toCheck.push_back({I-1,J});
-    if(I+1<grid.size())toCheck.push_back({I+1,J});
+    if(I+1<(int)grid.size())toCheck.push_back({I+1,J});
     if(J>0)toCheck.push_back({I,J-1});
-    if(J+1<grid[0].size())toCheck.push_back({I,J+1});
+    if(J+1<(int)grid[0].size())toCheck.push_back({I,J+1});
 }
 
 void tryInfluence(vector<vector<Cell>>& grid,int i,int j){
@@ -108,7 +95,7 @@ void tryInfluence(vector<vector<Cell>>& grid,int i,int j){
         if(cell.N_open==true)neighbour.S_forcedOpen=true;
         else neighbour.S_open=false;
     }
-    if(i+1<grid.size()){
+    if(i+1<(int)grid.size()){
         Cell& neighbour=grid[i+1][j]; 
         if(cell.S_open==true)neighbour.N_forcedOpen=true;
         else neighbour.N_open=false;        
@@ -118,13 +105,12 @@ void tryInfluence(vector<vector<Cell>>& grid,int i,int j){
         if(cell.W_open==true)neighbour.E_forcedOpen=true;
         else neighbour.E_open=false;      
     }
-    if(j+1<grid[0].size()){
+    if(j+1<(int)grid[0].size()){
         Cell& neighbour=grid[i][j+1]; 
         if(cell.E_open==true)neighbour.W_forcedOpen=true;
         else neighbour.W_open=false;    
     }
 }
-
 
 ll printTime(char c,int i,int j){
     ll mult=1+i+(1000*j);
@@ -155,12 +141,12 @@ vector<vector<Cell>> initiateGrid(vector<string>& input){
     vector<vector<Cell>> grid(input.size(),vector<Cell>(input[0].size()));
     for(auto& cell:grid[0])cell.N_open=false;
     for(auto& cell:grid.back())cell.S_open=false;
-    for(int i=0;i<grid.size();i++){
+    for(size_t i=0;i<grid.size();i++){
         grid[i][0].W_open=false;
         grid[i].back().E_open=false;
     }
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size();j++){
             char& character=input[i][j];
             Cell& cell=grid[i][j];
             if(character=='#'){
@@ -203,10 +189,11 @@ vector<vector<Cell>> initiateGrid(vector<string>& input){
     }
     return grid;
 }
+
 vector<pair<int,int>> fillToCheck(vector<vector<Cell>>& grid){
     vector<pair<int,int>> toCheck;
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size();j++){
             toCheck.push_back({i,j});
         }
     }
@@ -232,8 +219,8 @@ void initialApproach(vector<vector<Cell>>& grid){
 ll getAnsAndUpdateInput(vector<vector<Cell>>& grid,vector<string>& input){
     ll ans=0;
 
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size();j++){
             char& c= input[i][j];
             Cell& cell = grid[i][j];
             c=cell.identifyChar();
@@ -267,8 +254,8 @@ struct DSU{
 
 void DSUApproach(vector<vector<Cell>>& grid){
     DSU dsu;
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size();j++){
             Cell& cell=grid[i][j];
             if(cell.done){
                 if(cell.N_open)dsu.unite({i,j},{i-1,j});
@@ -278,8 +265,8 @@ void DSUApproach(vector<vector<Cell>>& grid){
             }
         }
     }
-    for(int i=0;i<grid.size()-1;i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size()-1;i++){
+        for(size_t j=0;j<grid[0].size();j++){
             Cell& cellN=grid[i][j];
             Cell& cellS=grid[i+1][j];
             if(cellN.done==false and cellS.done==false and dsu.find({i,j})==dsu.find({i+1,j})){
@@ -288,8 +275,8 @@ void DSUApproach(vector<vector<Cell>>& grid){
             }
         }
     }
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size()-1;j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size()-1;j++){
             Cell& cellW=grid[i][j];
             Cell& cellE=grid[i][j+1];
             if(cellW.done==false and cellE.done==false and dsu.find({i,j})==dsu.find({i,j+1})){
@@ -300,7 +287,41 @@ void DSUApproach(vector<vector<Cell>>& grid){
     }
 }
 
-
+void printMaze(vector<string> maze){
+    cout<<"\n\n";
+    for(auto& line:maze){
+        for(char c:line){
+            switch (c)
+            {
+            case '7':
+                std::cout << "\u2510";
+                break;
+            case 'L':
+                std::cout << "\u2514";
+                break;
+            case 'F':
+                std::cout << "\u250C";
+                break;
+            case 'J':
+                std::cout << "\u2518";
+                break;
+            case '|':
+                std::cout << "\u2502";
+                break;
+            case '-':
+                std::cout << "\u2500";
+                break;
+            case '#':
+                cout<<c;
+                break;
+            default:
+                std::cout << "\uFFFD";
+                break;
+            }
+        }
+        cout<<"\n";
+    }
+}
 
 int main(){
     vector<string> input = grabInput();
@@ -337,15 +358,7 @@ int main(){
 
     ll ans=getAnsAndUpdateInput(grid,input);
 
-
-    cout<<"\n\n";
-    for(auto& line:input){
-        cout<<line<<"\n";
-    }
-
-
-
-
+    printMaze(input);
 
 
     std::cout<<"\n\n>>>> "<<ans<<" <<<\n\n";
