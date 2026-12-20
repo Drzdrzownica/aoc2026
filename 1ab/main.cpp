@@ -3,9 +3,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
-#include <set>
-#include <cmath>
-#include <map>
+#include <unordered_map>
 
 typedef long long ll;
 using namespace std;
@@ -31,13 +29,13 @@ vector<long long> getLongsArrayFromString(const string& s){
     return ans;
 }
 
-int main(){
+vector<string> grabInput(){
     std::ifstream file("input");
     std::string line;
 
     if (!file.is_open()) {
         std::cerr << "Could not open file!\n";
-        return 1;
+        throw;
     }
 
     vector<string> input;
@@ -45,7 +43,10 @@ int main(){
         input.push_back(line);
     }
     file.close();
+    return input;
+}
 
+vector<int> inputToVector(vector<string>& input){
     vector<int>nums(input.size(),0);
     for(size_t i=0;i<input.size();i++){
         for(char c:input[i]){
@@ -53,11 +54,19 @@ int main(){
             nums[i]+=c-'0';
         }
     }
-    std::map<int,int> _map;
-    for(int n:nums)_map[n]++;
+    return nums;
+}
+
+int main(){
+    vector<string> input = grabInput();
+    
+    vector<int>nums=inputToVector(input);
+
+    std::unordered_map<int,int> map;
+    for(int n:nums)map[n]++;
 
     vector<pair<int,int>> vals;
-    for(auto& [key,val]:_map){
+    for(auto& [key,val]:map){
         vals.push_back({val,key});
     }
     sort(vals.begin(),vals.end());

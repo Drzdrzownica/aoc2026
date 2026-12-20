@@ -1,0 +1,9 @@
+The idea is that each 2 points define a potential side of a square; in the following example we take the pair of hashes and check if there is a pair of hashes at places with '*' or '@'. If so, we found a square (or potentially two squares).
+Because we iterate through all the pairs of '#', each square will be counted four times, once for each side, and so, we divide the final answer by 4.
+..*....
+./.\...
+*...#..
+.\./.\.
+..#...@
+...\./.
+....@..

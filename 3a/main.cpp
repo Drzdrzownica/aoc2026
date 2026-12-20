@@ -2,10 +2,6 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include <algorithm>
-#include <set>
-#include <cmath>
-#include <map>
 
 typedef long long ll;
 using namespace std;
@@ -14,14 +10,13 @@ bool isNumber(char c){
     return (c>='0' and c<='9');
 }
 
-
-int main(){
+vector<string> grabInput(){
     std::ifstream file("input");
     std::string line;
 
     if (!file.is_open()) {
         std::cerr << "Could not open file!\n";
-        return 1;
+        throw;
     }
 
     vector<string> input;
@@ -29,13 +24,18 @@ int main(){
         input.push_back(line);
     }
     file.close();
+    return input;
+}
 
+int main(){
+    vector<string> input = grabInput();
     auto& grid=input;
+
     long long ans=0;
-    for(int i=0;i<grid.size();i++){
-        for(int j=0;j<grid[0].size();j++){
+    for(size_t i=0;i<grid.size();i++){
+        for(size_t j=0;j<grid[0].size();j++){
             if(grid[i][j]!='#')continue;
-            for(int sideLength=1;sideLength<input.size();sideLength++){
+            for(size_t sideLength=1;sideLength<input.size();sideLength++){
                 if(i+sideLength>=grid.size())break;
                 if(j+sideLength>=grid[0].size())break;
                 if(
@@ -47,10 +47,7 @@ int main(){
         }
     }
 
-
-
-
-    cout<<"\n\n>>> " << ans << " <<<\n\n";
+    cout<<"\n\nanswer: >>> " << ans << " <<<\n\n";
 
     return 0;
 }

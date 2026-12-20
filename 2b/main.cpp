@@ -3,9 +3,6 @@
 #include <string>
 #include <vector>
 #include <algorithm>
-#include <set>
-#include <cmath>
-#include <map>
 
 typedef long long ll;
 using namespace std;
@@ -44,13 +41,13 @@ vector<int> transform(string& s){
     return ans;
 }
 
-int main(){
+vector<string> grabInput(){
     std::ifstream file("input");
     std::string line;
 
     if (!file.is_open()) {
         std::cerr << "Could not open file!\n";
-        return 1;
+        throw;
     }
 
     vector<string> input;
@@ -58,36 +55,43 @@ int main(){
         input.push_back(line);
     }
     file.close();
+    return input;
+}
 
-    vector<int> input2=transform(input[0]);
-
-    {
-        for(int& n:input2){
-            if(n==0)n=5;
-            else n--;
-        }
-        sort(input2.begin(),input2.end());
-        reverse(input2.begin(),input2.end());
-        for(int& n:input2){
-            if(n==5)n=0;
-            else n++;
-        }
-
+//a hacky way of sorting into a non-increasing sequence, except putting the 0s in the front.
+void reorder(vector<int>& transformedInput){
+    for(int& n:transformedInput){
+        if(n==0)n=5;
+        else n--;
     }
+    sort(transformedInput.begin(),transformedInput.end());
+    reverse(transformedInput.begin(),transformedInput.end());
+    for(int& n:transformedInput){
+        if(n==5)n=0;
+        else n++;
+    }
+}
+int main(){
+
+    vector<string> input = grabInput();
+
+    vector<int> transformedInput=transform(input[0]);
+
+    reorder(transformedInput);
 
     long long ans=0;
 
     int pos=0;
-    for(int n:input2){
+    for(int n:transformedInput){
         if(n>pos)pos=n;
         else{
             ans+=6;
             pos=n;
         }
-        cout<<pos+ans<<"\n";
+        // cout<<pos+ans<<"\n";
     }
     ans+=pos;
-    cout<<"\n\n>>> " << ans << " <<<\n\n";
+    cout<<"\n\nanswer: >>> " << ans << " <<<\n\n";
 
     return 0;
 }
