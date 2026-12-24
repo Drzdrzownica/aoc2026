@@ -1,0 +1,319 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <set>
+#include <map>
+#include <format>
+#include <deque>
+#include <chrono>
+#include <unordered_set>
+#include <future>
+#include <queue>
+
+typedef long long ll;
+using namespace std;
+
+
+vector<string> grabInput(){
+    std::ifstream file("input");
+    std::string line;
+
+    if (!file.is_open()) {
+        std::cerr << "Could not open file!\n";
+        throw;
+    }
+
+    vector<string> input;
+    while (std::getline(file,line)){
+        input.push_back(line);
+    }
+    file.close();
+    return input;
+}
+
+enum Dir{N,E,S,W};
+
+Dir oppositeDirection(Dir n){
+    if(n==N)return S;
+    if(n==E)return W;
+    if(n==S)return N;
+    if(n==W)return E;
+    throw;
+}
+
+struct DoorDistance{
+    Dir dir;
+    int number;
+    ll dist;
+    auto operator<=>(const DoorDistance&) const = default;
+};
+
+struct Room{
+    vector<set<DoorDistance>> NDoors;
+    vector<set<DoorDistance>> EDoors;
+    vector<set<DoorDistance>> SDoors;
+    vector<set<DoorDistance>> WDoors;
+};
+
+set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t fromJ){
+    set<DoorDistance> ans;
+    std::set<pair<int,int>> visited;
+    std::vector<tuple<size_t,size_t,int>> IJDist;
+    IJDist.push_back({fromI,fromJ,0});
+    visited.insert({fromI,fromJ});
+
+    for(size_t i=0;i<IJDist.size();i++){
+        auto [I,J,Dis]=IJDist[i];
+        if(I>0 and _map[I-1][J]=='.' and visited.contains({I-1,J})==false){
+            if(I-1==0){
+                ans.insert({N,0,Dis+1});
+            }else{
+                visited.insert({I-1,J});
+                IJDist.push_back({I-1,J,Dis+1});
+            }
+        }
+
+        if(I+1<_map.size() and _map[I+1][J]=='.' and visited.contains({I+1,J})==false){
+            if(I+1==_map.size()-1){
+                ans.insert({S,0,Dis+1});
+            }else{
+                visited.insert({I+1,J});
+                IJDist.push_back({I+1,J,Dis+1});
+            }
+        }
+
+        if(J>0 and _map[I][J-1]=='.' and visited.contains({I,J-1})==false){
+            if(J-1==0){
+                ans.insert({W,0,Dis+1});
+            }else{
+                visited.insert({I,J-1});
+                IJDist.push_back({I,J-1,Dis+1});
+            }
+        }
+
+        if(J+1<_map[0].size() and _map[I][J+1]=='.' and visited.contains({I,J+1})==false){
+            if(J+1==_map[0].size()-1){
+                ans.insert({E,0,Dis+1});
+            }else{
+                visited.insert({I,J+1});
+                IJDist.push_back({I,J+1,Dis+1});
+            }
+        }
+
+    }
+    return ans;
+}
+
+std::map<char,Room> baseExpansions(std::map<char,vector<string>> maps){
+    std::map<char,Room> ans;
+    for(auto& [name,_map]:maps){
+        Room currentRoom;
+
+        currentRoom.NDoors.push_back(baseReachable(_map,0,(_map[0].size()/2)));
+        currentRoom.SDoors.push_back(baseReachable(_map,_map.size()-1,(_map[0].size()/2)));
+        currentRoom.WDoors.push_back(baseReachable(_map,(_map.size()/2),0));
+        currentRoom.EDoors.push_back(baseReachable(_map,(_map.size()/2),_map[0].size()-1));
+        ans[name]=currentRoom;
+    }
+    return ans;
+};
+
+struct DoorId{
+    Dir dir;
+    int doorNumber;
+    int i;
+    int j;
+    auto operator<=>(const DoorId&) const = default;
+};
+
+
+set<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
+    set<DoorDistance> ans;
+
+    std::set<DoorId> visited;
+    std::priority_queue<pair<ll,DoorId>,vector<pair<ll,DoorId>>,std::greater<pair<ll,DoorId>>> pq;
+    pq.push({0,startingDoor});
+    while(pq.size()){
+        auto [distance,currentId]=pq.top();
+        pq.pop();
+        if(visited.contains(currentId))continue;
+        visited.insert(currentId);
+        char positionType=_map[currentId.i][currentId.j];
+
+        if(currentId.dir==N){
+            for(auto doorDistance:oldMaps[positionType].NDoors[currentId.doorNumber]){
+                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            }
+            if(currentId.i>0){
+                pq.push({distance+1,{oppositeDirection(N),currentId.doorNumber,currentId.i-1,currentId.j}});
+            }
+        }
+
+        if(currentId.dir==S){
+            for(auto doorDistance:oldMaps[positionType].SDoors[currentId.doorNumber]){
+                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            }
+            if(currentId.i+1<newSideMult){
+                pq.push({distance+1,{oppositeDirection(S),currentId.doorNumber,currentId.i+1,currentId.j}});
+            }
+        }
+
+        if(currentId.dir==W){
+            for(auto doorDistance:oldMaps[positionType].WDoors[currentId.doorNumber]){
+                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            }
+            if(currentId.j>0){
+                pq.push({distance+1,{oppositeDirection(W),currentId.doorNumber,currentId.i,currentId.j-1}});
+            }
+        }
+
+        if(currentId.dir==E){
+            for(auto doorDistance:oldMaps[positionType].EDoors[currentId.doorNumber]){
+                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            }
+            if(currentId.j+1<newSideMult){
+                pq.push({distance+1,{oppositeDirection(E),currentId.doorNumber,currentId.i,currentId.j+1}});
+            }
+        }
+
+        if(currentId==startingDoor)continue;
+        if(
+            (currentId.dir==N and currentId.i==0) or
+            (currentId.dir==S and currentId.i==newSideMult-1) or
+            (currentId.dir==W and currentId.j==0) or
+            (currentId.dir==E and currentId.j==newSideMult-1)
+        ){
+            //the use of offset here is a bit hacky
+            int offset;
+            if(currentId.i==0 or  currentId.j==0){
+                offset=max(currentId.i,currentId.j)*oldSideSize;
+            }else{
+                offset=min(currentId.i,currentId.j)*oldSideSize;
+            }
+            ans.insert({currentId.dir, offset + currentId.doorNumber ,distance});
+        }
+    }
+    return ans;
+}
+
+std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<string>> expansionMaps,int oldSideSize,int newSideMult){
+    std::map<char,Room> ans;
+    for(auto& [name,expansionMap]:expansionMaps){
+        Room currentRoom;
+
+        //from North doors
+        for(size_t j=0;j<expansionMap.size();j++){
+            const size_t i=0;
+            char startingRoomName=expansionMap[i][j];
+            Room startingRoom=oldMaps[startingRoomName];
+            for(size_t k=0;k<startingRoom.NDoors.size();k++){
+                DoorId startingDoor{N,k,i,j};
+                currentRoom.NDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            }
+        }
+
+        //from South doors
+        for(size_t j=0;j<expansionMap.size();j++){
+            const size_t i=newSideMult-1;
+            char startingRoomName=expansionMap[i][j];
+            Room startingRoom=oldMaps[startingRoomName];
+            for(size_t k=0;k<startingRoom.SDoors.size();k++){
+                DoorId startingDoor{S,k,i,j};
+                currentRoom.SDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            }
+        }
+
+
+        //from West doors
+        for(size_t i=0;i<expansionMap.size();i++){
+            const size_t j=0;
+            char startingRoomName=expansionMap[i][j];
+            Room startingRoom=oldMaps[startingRoomName];
+            for(size_t k=0;k<startingRoom.WDoors.size();k++){
+                DoorId startingDoor{W,k,i,j};
+                currentRoom.WDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            }
+        }
+
+        //from West doors
+        for(size_t i=0;i<expansionMap.size();i++){
+            const size_t j=newSideMult-1;
+            char startingRoomName=expansionMap[i][j];
+            Room startingRoom=oldMaps[startingRoomName];
+            for(size_t k=0;k<startingRoom.WDoors.size();k++){
+                DoorId startingDoor{E,k,i,j};
+                currentRoom.EDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            }
+        }
+        
+        
+        ans[name]=currentRoom;
+    }
+    return ans;
+}
+
+int main(){
+
+    auto start = std::chrono::high_resolution_clock::now();
+    vector<string> input = grabInput();
+
+
+    string keys;
+    vector<vector<string>> maps;
+    for(string& line:input){
+        if(line.size()==0){
+            if(maps.size()==0 or maps.back().size()!=0){
+                maps.push_back({});
+            }
+        }else{
+            if(line.back()==':'){
+                line.pop_back();
+                line.pop_back();
+                keys+=line.back();
+            }else{
+                maps.back().push_back(line);
+            }
+        }
+    }
+
+
+    std::map<char,vector<string>> expansionMaps;
+    std::map<char,vector<string>> baseMaps;
+
+    for(size_t i=0;i<keys.size();i++){
+        expansionMaps[keys[i]]=maps[i*2];
+        baseMaps[keys[i]]=maps[i*2+1];
+    }
+
+    
+    
+    std::vector<std::map<char,Room>> expansionRoom(10);
+    
+
+    expansionRoom[0]=baseExpansions(baseMaps);
+    int oldSideSize=1;
+    
+    int newSideMult=expansionMaps['T'].size();
+    for(int i=1;i<expansionRoom.size();i++){
+        expansionRoom[i]=expand(expansionRoom[i-1],expansionMaps,oldSideSize,newSideMult);
+        oldSideSize*=newSideMult;
+    }
+
+    Room finalRoom=expansionRoom.back()['T'];
+
+    ll ans=LONG_LONG_MAX;
+
+    for(set<DoorDistance> doorSet:finalRoom.WDoors){
+        for(DoorDistance doorDistance:doorSet){
+            if(doorDistance.dir==E){
+                ans=min(ans,(ll)doorDistance.dist);
+            }
+        }
+    }
+
+
+    auto end = std::chrono::high_resolution_clock::now();
+    std::cout<<"\nAnswer: " <<ans<< " Code took: "<<std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count() <<" milliseconds to run\n";
+    return 0;
+}
