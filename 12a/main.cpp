@@ -44,7 +44,7 @@ Dir oppositeDirection(Dir n){
 
 struct DoorDistance{
     Dir dir;
-    int number;
+    ll number;
     ll dist;
     auto operator<=>(const DoorDistance&) const = default;
 };
@@ -105,7 +105,7 @@ vector<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_
     return ans;
 }
 
-std::map<char,Room> baseExpansions(std::map<char,vector<string>> maps){
+std::map<char,Room> baseExpansions(std::map<char,vector<string>>& maps){
     std::map<char,Room> ans;
     for(auto& [name,_map]:maps){
         Room currentRoom;
@@ -121,59 +121,66 @@ std::map<char,Room> baseExpansions(std::map<char,vector<string>> maps){
 
 struct DoorId{
     Dir dir;
-    int doorNumber;
-    int i;
-    int j;
+    ll doorNumber;
+    size_t i;
+    size_t j;
     auto operator<=>(const DoorId&) const = default;
 };
 
 
-vector<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
+vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
     vector<DoorDistance> ans;
 
     std::set<DoorId> visited;
     std::priority_queue<pair<ll,DoorId>,vector<pair<ll,DoorId>>,std::greater<pair<ll,DoorId>>> pq;
     pq.push({0,startingDoor});
     while(pq.size()){
-        auto [distance,currentId]=pq.top();
+        const auto [distance,currentId]=pq.top();
         pq.pop();
-        if(visited.contains(currentId))continue;
         visited.insert(currentId);
         char positionType=_map[currentId.i][currentId.j];
 
         if(currentId.dir==N){
-            for(auto doorDistance:oldMaps[positionType].NDoors[currentId.doorNumber]){
-                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            for(const auto& doorDistance:oldMaps[positionType].NDoors[currentId.doorNumber]){
+                DoorId inserting{doorDistance.dir,doorDistance.number,currentId.i,currentId.j};
+                pq.push({doorDistance.dist+distance,inserting});
             }
             if(currentId.i>0){
-                pq.push({distance+1,{oppositeDirection(N),currentId.doorNumber,currentId.i-1,currentId.j}});
+                DoorId inserting{oppositeDirection(N),currentId.doorNumber,currentId.i-1,currentId.j};
+                if(visited.contains(inserting)==false)pq.push({distance+1,inserting});
             }
         }
 
         if(currentId.dir==S){
-            for(auto doorDistance:oldMaps[positionType].SDoors[currentId.doorNumber]){
-                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            for(const auto& doorDistance:oldMaps[positionType].SDoors[currentId.doorNumber]){
+                DoorId inserting{doorDistance.dir,doorDistance.number,currentId.i,currentId.j};
+                if(visited.contains(inserting)==false)pq.push({doorDistance.dist+distance,inserting});
             }
             if(currentId.i+1<newSideMult){
-                pq.push({distance+1,{oppositeDirection(S),currentId.doorNumber,currentId.i+1,currentId.j}});
+                DoorId inserting{oppositeDirection(S),currentId.doorNumber,currentId.i+1,currentId.j};
+                if(visited.contains(inserting)==false)pq.push({distance+1,inserting});
             }
         }
 
         if(currentId.dir==W){
-            for(auto doorDistance:oldMaps[positionType].WDoors[currentId.doorNumber]){
-                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            for(const auto& doorDistance:oldMaps[positionType].WDoors[currentId.doorNumber]){
+                DoorId inserting{doorDistance.dir,doorDistance.number,currentId.i,currentId.j};
+                if(visited.contains(inserting)==false)pq.push({doorDistance.dist+distance,inserting});
             }
             if(currentId.j>0){
-                pq.push({distance+1,{oppositeDirection(W),currentId.doorNumber,currentId.i,currentId.j-1}});
+                DoorId inserting{oppositeDirection(W),currentId.doorNumber,currentId.i,currentId.j-1};
+                if(visited.contains(inserting)==false)pq.push({distance+1,inserting});
             }
         }
 
         if(currentId.dir==E){
-            for(auto doorDistance:oldMaps[positionType].EDoors[currentId.doorNumber]){
-                pq.push({doorDistance.dist+distance,{doorDistance.dir,doorDistance.number,currentId.i,currentId.j}});
+            for(const auto& doorDistance:oldMaps[positionType].EDoors[currentId.doorNumber]){
+                DoorId inserting{doorDistance.dir,doorDistance.number,currentId.i,currentId.j};
+                if(visited.contains(inserting)==false)pq.push({doorDistance.dist+distance,inserting});
             }
             if(currentId.j+1<newSideMult){
-                pq.push({distance+1,{oppositeDirection(E),currentId.doorNumber,currentId.i,currentId.j+1}});
+                DoorId inserting{oppositeDirection(E),currentId.doorNumber,currentId.i,currentId.j+1};
+                if(visited.contains(inserting)==false)pq.push({distance+1,inserting});
             }
         }
 
@@ -197,7 +204,7 @@ vector<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,
     return ans;
 }
 
-std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<string>> expansionMaps,int oldSideSize,int newSideMult){
+std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<string>>& expansionMaps,int oldSideSize,int newSideMult){
     std::map<char,Room> ans;
     for(auto& [name,expansionMap]:expansionMaps){
         Room currentRoom;
@@ -207,7 +214,7 @@ std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<stri
             const size_t i=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(size_t k=0;k<startingRoom.NDoors.size();k++){
+            for(ll k=0;k<startingRoom.NDoors.size();k++){
                 DoorId startingDoor{N,k,i,j};
                 currentRoom.NDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
             }
@@ -218,7 +225,7 @@ std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<stri
             const size_t i=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(size_t k=0;k<startingRoom.SDoors.size();k++){
+            for(ll k=0;k<startingRoom.SDoors.size();k++){
                 DoorId startingDoor{S,k,i,j};
                 currentRoom.SDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
             }
@@ -230,7 +237,7 @@ std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<stri
             const size_t j=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(size_t k=0;k<startingRoom.WDoors.size();k++){
+            for(ll k=0;k<startingRoom.WDoors.size();k++){
                 DoorId startingDoor{W,k,i,j};
                 currentRoom.WDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
             }
@@ -241,7 +248,7 @@ std::map<char,Room> expand(std::map<char,Room> oldMaps,std::map<char,vector<stri
             const size_t j=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(size_t k=0;k<startingRoom.WDoors.size();k++){
+            for(ll k=0;k<startingRoom.WDoors.size();k++){
                 DoorId startingDoor{E,k,i,j};
                 currentRoom.EDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
             }
@@ -304,8 +311,8 @@ int main(){
 
     ll ans=LONG_LONG_MAX;
 
-    for(vector<DoorDistance> doorSet:finalRoom.WDoors){
-        for(DoorDistance doorDistance:doorSet){
+    for(vector<DoorDistance>& doorSet:finalRoom.WDoors){
+        for(DoorDistance& doorDistance:doorSet){
             if(doorDistance.dir==E){
                 ans=min(ans,(ll)doorDistance.dist);
             }
