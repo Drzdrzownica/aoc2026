@@ -50,14 +50,14 @@ struct DoorDistance{
 };
 
 struct Room{
-    vector<set<DoorDistance>> NDoors;
-    vector<set<DoorDistance>> EDoors;
-    vector<set<DoorDistance>> SDoors;
-    vector<set<DoorDistance>> WDoors;
+    vector<vector<DoorDistance>> NDoors;
+    vector<vector<DoorDistance>> EDoors;
+    vector<vector<DoorDistance>> SDoors;
+    vector<vector<DoorDistance>> WDoors;
 };
 
-set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t fromJ){
-    set<DoorDistance> ans;
+vector<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t fromJ){
+    vector<DoorDistance> ans;
     std::set<pair<int,int>> visited;
     std::vector<tuple<size_t,size_t,int>> IJDist;
     IJDist.push_back({fromI,fromJ,0});
@@ -67,7 +67,7 @@ set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t f
         auto [I,J,Dis]=IJDist[i];
         if(I>0 and _map[I-1][J]=='.' and visited.contains({I-1,J})==false){
             if(I-1==0){
-                ans.insert({N,0,Dis+1});
+                ans.push_back({N,0,Dis+1});
             }else{
                 visited.insert({I-1,J});
                 IJDist.push_back({I-1,J,Dis+1});
@@ -76,7 +76,7 @@ set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t f
 
         if(I+1<_map.size() and _map[I+1][J]=='.' and visited.contains({I+1,J})==false){
             if(I+1==_map.size()-1){
-                ans.insert({S,0,Dis+1});
+                ans.push_back({S,0,Dis+1});
             }else{
                 visited.insert({I+1,J});
                 IJDist.push_back({I+1,J,Dis+1});
@@ -85,7 +85,7 @@ set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t f
 
         if(J>0 and _map[I][J-1]=='.' and visited.contains({I,J-1})==false){
             if(J-1==0){
-                ans.insert({W,0,Dis+1});
+                ans.push_back({W,0,Dis+1});
             }else{
                 visited.insert({I,J-1});
                 IJDist.push_back({I,J-1,Dis+1});
@@ -94,7 +94,7 @@ set<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t f
 
         if(J+1<_map[0].size() and _map[I][J+1]=='.' and visited.contains({I,J+1})==false){
             if(J+1==_map[0].size()-1){
-                ans.insert({E,0,Dis+1});
+                ans.push_back({E,0,Dis+1});
             }else{
                 visited.insert({I,J+1});
                 IJDist.push_back({I,J+1,Dis+1});
@@ -128,8 +128,8 @@ struct DoorId{
 };
 
 
-set<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
-    set<DoorDistance> ans;
+vector<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
+    vector<DoorDistance> ans;
 
     std::set<DoorId> visited;
     std::priority_queue<pair<ll,DoorId>,vector<pair<ll,DoorId>>,std::greater<pair<ll,DoorId>>> pq;
@@ -191,7 +191,7 @@ set<DoorDistance> expandedReachable(DoorId startingDoor,vector<string>& _map,std
             }else{
                 offset=min(currentId.i,currentId.j)*oldSideSize;
             }
-            ans.insert({currentId.dir, offset + currentId.doorNumber ,distance});
+            ans.push_back({currentId.dir, offset + currentId.doorNumber ,distance});
         }
     }
     return ans;
@@ -288,14 +288,14 @@ int main(){
 
     
     
-    std::vector<std::map<char,Room>> expansionRoom(10);
+    std::vector<std::map<char,Room>> expansionRoom(6);
     
 
     expansionRoom[0]=baseExpansions(baseMaps);
     int oldSideSize=1;
     
     int newSideMult=expansionMaps['T'].size();
-    for(int i=1;i<expansionRoom.size();i++){
+    for(size_t i=1;i<expansionRoom.size();i++){
         expansionRoom[i]=expand(expansionRoom[i-1],expansionMaps,oldSideSize,newSideMult);
         oldSideSize*=newSideMult;
     }
@@ -304,7 +304,7 @@ int main(){
 
     ll ans=LONG_LONG_MAX;
 
-    for(set<DoorDistance> doorSet:finalRoom.WDoors){
+    for(vector<DoorDistance> doorSet:finalRoom.WDoors){
         for(DoorDistance doorDistance:doorSet){
             if(doorDistance.dir==E){
                 ans=min(ans,(ll)doorDistance.dist);
