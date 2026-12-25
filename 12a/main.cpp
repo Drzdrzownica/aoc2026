@@ -50,10 +50,10 @@ struct DoorDistance{
 };
 
 struct Room{
-    vector<vector<DoorDistance>> NDoors;
-    vector<vector<DoorDistance>> EDoors;
-    vector<vector<DoorDistance>> SDoors;
-    vector<vector<DoorDistance>> WDoors;
+    std::map<ll,vector<DoorDistance>> NDoors;
+    std::map<ll,vector<DoorDistance>> EDoors;
+    std::map<ll,vector<DoorDistance>> SDoors;
+    std::map<ll,vector<DoorDistance>> WDoors;
 };
 
 vector<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t fromJ){
@@ -110,10 +110,10 @@ std::map<char,Room> baseExpansions(std::map<char,vector<string>>& maps){
     for(auto& [name,_map]:maps){
         Room currentRoom;
 
-        currentRoom.NDoors.push_back(baseReachable(_map,0,(_map[0].size()/2)));
-        currentRoom.SDoors.push_back(baseReachable(_map,_map.size()-1,(_map[0].size()/2)));
-        currentRoom.WDoors.push_back(baseReachable(_map,(_map.size()/2),0));
-        currentRoom.EDoors.push_back(baseReachable(_map,(_map.size()/2),_map[0].size()-1));
+        currentRoom.NDoors[0]=(baseReachable(_map,0,(_map[0].size()/2)));
+        currentRoom.SDoors[0]=(baseReachable(_map,_map.size()-1,(_map[0].size()/2)));
+        currentRoom.WDoors[0]=(baseReachable(_map,(_map.size()/2),0));
+        currentRoom.EDoors[0]=(baseReachable(_map,(_map.size()/2),_map[0].size()-1));
         ans[name]=currentRoom;
     }
     return ans;
@@ -214,9 +214,12 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t i=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(ll k=0;k<startingRoom.NDoors.size();k++){
-                DoorId startingDoor{N,k,i,j};
-                currentRoom.NDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            for(auto [doorNumber,leedsTo]:startingRoom.NDoors){
+
+                DoorId startingDoor{N,doorNumber,i,j};
+                ll globalNumber=j*oldSideSize+doorNumber;
+                auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+                if(temp.size())currentRoom.NDoors[globalNumber]=temp;
             }
         }
 
@@ -225,9 +228,11 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t i=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(ll k=0;k<startingRoom.SDoors.size();k++){
-                DoorId startingDoor{S,k,i,j};
-                currentRoom.SDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            for(auto [doorNumber,leedsTo]:startingRoom.SDoors){
+                DoorId startingDoor{S,doorNumber,i,j};
+                ll globalNumber=j*oldSideSize+doorNumber;
+                auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+                if(temp.size())currentRoom.SDoors[globalNumber]=temp;
             }
         }
 
@@ -237,20 +242,24 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t j=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(ll k=0;k<startingRoom.WDoors.size();k++){
-                DoorId startingDoor{W,k,i,j};
-                currentRoom.WDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            for(auto [doorNumber,leedsTo]:startingRoom.WDoors){
+                DoorId startingDoor{W,doorNumber,i,j};
+                ll globalNumber=i*oldSideSize+doorNumber;
+                auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+                if(temp.size())currentRoom.WDoors[globalNumber]=temp;
             }
         }
 
-        //from West doors
+        //from East doors
         for(size_t i=0;i<expansionMap.size();i++){
             const size_t j=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(ll k=0;k<startingRoom.WDoors.size();k++){
-                DoorId startingDoor{E,k,i,j};
-                currentRoom.EDoors.push_back(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+            for(auto [doorNumber,leedsTo]:startingRoom.EDoors){
+                DoorId startingDoor{E,doorNumber,i,j};
+                ll globalNumber=i*oldSideSize+doorNumber;
+                auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
+                if(temp.size())currentRoom.EDoors[globalNumber]=temp;
             }
         }
         
@@ -295,7 +304,7 @@ int main(){
 
     
     
-    std::vector<std::map<char,Room>> expansionRoom(6);
+    std::vector<std::map<char,Room>> expansionRoom(7);
     
 
     expansionRoom[0]=baseExpansions(baseMaps);
@@ -311,7 +320,7 @@ int main(){
 
     ll ans=LONG_LONG_MAX;
 
-    for(vector<DoorDistance>& doorSet:finalRoom.WDoors){
+    for(auto [startingDoor,doorSet]:finalRoom.WDoors){
         for(DoorDistance& doorDistance:doorSet){
             if(doorDistance.dir==E){
                 ans=min(ans,(ll)doorDistance.dist);
