@@ -1,0 +1,36 @@
+So I wrote code that at least seems to work. It gives the correct answer for the test input, although it's confusing on what counts as an expansion. The question says 8, but I counted 9. It's probably an off-by-1 mistake on my part. Below we do out of 10, because the base expansion counts as 1/10. Time to start shaving off time.
+
+Real input progress report:
+
+Test input:
+Expansion 10/10 Answer: 19472200   Code took: 4581  milliseconds to run
+Real input
+Expansion  5/10 Answer: 38318352   Code took: 1986  milliseconds to run
+Expansion  6/10 Answer: 1189961564 Code took: 43493 milliseconds to run
+
+
+Changed set to vector (No idea why I used set in the first place)
+
+Test input:
+Expansion 10/10 Answer: 19472200 Code took: 2930 milliseconds to run
+Real input
+Expansion  5/10 Answer: 38318352   Code took: 1288  milliseconds to run
+Expansion  6/10 Answer: 1189961564 Code took: 27796 milliseconds to run
+
+Passed some stuff by reference and made pathfinding a bit faster (I think, too small to notice)
+
+Expansion  6/10 Answer: 1189961564 Code took: 24931 milliseconds to run
+
+Improvements!!! Made significantly faster and also found and fixed a bug (though it looks like it had no bearing on the correctness):
+
+Test input:
+Expansion 10/10 Answer: 19472200 Code took: 2 milliseconds to run
+Real input:
+Expansion 5/10  Answer: 38318352    Code took:   302 milliseconds to run
+Expansion 6/10  Answer: 1189961564  Code took:   851 milliseconds to run
+Expansion 7/10  Answer: 36951429436 Code took: 53674 milliseconds to run
+
+I fixed some bugs; turns out that I made a mistake when I thought I sped up the pathfinding and also some 32 bit integers had to be switched to 64 bits.
+And I got the correct answer!!!
+
+Expansion 10/10 Answer: 1106451319032236 Code took: 305 milliseconds to run

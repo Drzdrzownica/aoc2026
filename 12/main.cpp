@@ -3,11 +3,8 @@
 #include <string>
 #include <vector>
 #include <set>
-#include <map>
-#include <format>
-#include <deque>
 #include <chrono>
-#include <unordered_set>
+#include <unordered_map>
 #include <future>
 #include <queue>
 
@@ -50,16 +47,16 @@ struct DoorDistance{
 };
 
 struct Room{
-    std::map<ll,vector<DoorDistance>> NDoors;
-    std::map<ll,vector<DoorDistance>> EDoors;
-    std::map<ll,vector<DoorDistance>> SDoors;
-    std::map<ll,vector<DoorDistance>> WDoors;
+    std::unordered_map<ll,vector<DoorDistance>> NDoors;
+    std::unordered_map<ll,vector<DoorDistance>> EDoors;
+    std::unordered_map<ll,vector<DoorDistance>> SDoors;
+    std::unordered_map<ll,vector<DoorDistance>> WDoors;
 };
 
 vector<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_t fromJ){
     vector<DoorDistance> ans;
     std::set<pair<int,int>> visited;
-    std::vector<tuple<size_t,size_t,int>> IJDist;
+    std::vector<tuple<size_t,size_t,ll>> IJDist;
     IJDist.push_back({fromI,fromJ,0});
     visited.insert({fromI,fromJ});
 
@@ -105,8 +102,8 @@ vector<DoorDistance> baseReachable(const vector<string>& _map,size_t fromI,size_
     return ans;
 }
 
-std::map<char,Room> baseExpansions(std::map<char,vector<string>>& maps){
-    std::map<char,Room> ans;
+std::unordered_map<char,Room> baseExpansions(std::unordered_map<char,vector<string>>& maps){
+    std::unordered_map<char,Room> ans;
     for(auto& [name,_map]:maps){
         Room currentRoom;
 
@@ -128,7 +125,7 @@ struct DoorId{
 };
 
 
-vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<string>& _map,std::map<char,Room>& oldMaps,int oldSideSize,int newSideMult){
+vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<string>& _map,std::unordered_map<char,Room>& oldMaps,ll oldSideSize,ll newSideMult){
     vector<DoorDistance> ans;
 
     std::set<DoorId> visited;
@@ -137,6 +134,7 @@ vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<s
     while(pq.size()){
         const auto [distance,currentId]=pq.top();
         pq.pop();
+        if(visited.contains(currentId))continue;
         visited.insert(currentId);
         char positionType=_map[currentId.i][currentId.j];
 
@@ -192,7 +190,7 @@ vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<s
             (currentId.dir==E and currentId.j==newSideMult-1)
         ){
             //the use of offset here is a bit hacky
-            int offset;
+            ll offset;
             if(currentId.i==0 or  currentId.j==0){
                 offset=max(currentId.i,currentId.j)*oldSideSize;
             }else{
@@ -204,8 +202,8 @@ vector<DoorDistance> expandedReachable(const DoorId& startingDoor,const vector<s
     return ans;
 }
 
-std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<string>>& expansionMaps,int oldSideSize,int newSideMult){
-    std::map<char,Room> ans;
+std::unordered_map<char,Room> expand(std::unordered_map<char,Room>& oldMaps,std::unordered_map<char,vector<string>>& expansionMaps,ll oldSideSize,ll newSideMult){
+    std::unordered_map<char,Room> ans;
     for(auto& [name,expansionMap]:expansionMaps){
         Room currentRoom;
 
@@ -214,7 +212,7 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t i=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(auto [doorNumber,leedsTo]:startingRoom.NDoors){
+            for(auto& [doorNumber,leedsTo]:startingRoom.NDoors){
 
                 DoorId startingDoor{N,doorNumber,i,j};
                 ll globalNumber=j*oldSideSize+doorNumber;
@@ -228,7 +226,7 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t i=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(auto [doorNumber,leedsTo]:startingRoom.SDoors){
+            for(auto& [doorNumber,leedsTo]:startingRoom.SDoors){
                 DoorId startingDoor{S,doorNumber,i,j};
                 ll globalNumber=j*oldSideSize+doorNumber;
                 auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
@@ -242,7 +240,7 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t j=0;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(auto [doorNumber,leedsTo]:startingRoom.WDoors){
+            for(auto& [doorNumber,leedsTo]:startingRoom.WDoors){
                 DoorId startingDoor{W,doorNumber,i,j};
                 ll globalNumber=i*oldSideSize+doorNumber;
                 auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
@@ -255,7 +253,7 @@ std::map<char,Room> expand(std::map<char,Room>& oldMaps,std::map<char,vector<str
             const size_t j=newSideMult-1;
             char startingRoomName=expansionMap[i][j];
             Room startingRoom=oldMaps[startingRoomName];
-            for(auto [doorNumber,leedsTo]:startingRoom.EDoors){
+            for(auto& [doorNumber,leedsTo]:startingRoom.EDoors){
                 DoorId startingDoor{E,doorNumber,i,j};
                 ll globalNumber=i*oldSideSize+doorNumber;
                 auto temp=(expandedReachable(startingDoor,expansionMaps[name],oldMaps,oldSideSize,newSideMult));
@@ -294,8 +292,8 @@ int main(){
     }
 
 
-    std::map<char,vector<string>> expansionMaps;
-    std::map<char,vector<string>> baseMaps;
+    std::unordered_map<char,vector<string>> expansionMaps;
+    std::unordered_map<char,vector<string>> baseMaps;
 
     for(size_t i=0;i<keys.size();i++){
         expansionMaps[keys[i]]=maps[i*2];
@@ -304,13 +302,13 @@ int main(){
 
     
     
-    std::vector<std::map<char,Room>> expansionRoom(7);
+    std::vector<std::unordered_map<char,Room>> expansionRoom(10);
     
 
     expansionRoom[0]=baseExpansions(baseMaps);
-    int oldSideSize=1;
+    ll oldSideSize=1;
     
-    int newSideMult=expansionMaps['T'].size();
+    ll newSideMult=expansionMaps['T'].size();
     for(size_t i=1;i<expansionRoom.size();i++){
         expansionRoom[i]=expand(expansionRoom[i-1],expansionMaps,oldSideSize,newSideMult);
         oldSideSize*=newSideMult;
@@ -323,7 +321,7 @@ int main(){
     for(auto [startingDoor,doorSet]:finalRoom.WDoors){
         for(DoorDistance& doorDistance:doorSet){
             if(doorDistance.dir==E){
-                ans=min(ans,(ll)doorDistance.dist);
+                ans=min(ans,doorDistance.dist);
             }
         }
     }
