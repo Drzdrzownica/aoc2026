@@ -6,22 +6,61 @@
 #include <set>
 #include <cmath>
 #include <map>
+#include <chrono>
 #include <format>
 
 typedef long long ll;
 using namespace std;
 
+vector<string> grabInput(){
+    std::ifstream file("input");
+    std::string line;
+
+    if (!file.is_open()) {
+        std::cerr << "Could not open file!\n";
+        throw;
+    }
+
+    vector<string> input;
+    while (std::getline(file,line)){
+        input.push_back(line);
+    }
+    file.close();
+    return input;
+}
+
+vector<string> separateOn(string& s,char separator){
+    vector<string> ans{""};
+    for(char c:s){
+        if(c==separator)ans.push_back("");
+        else ans.back().push_back(c);
+    }
+    return ans;
+}
+
+
 vector<int> mults;
 vector<pair<int,int>> swaps;
 vector<int> divs;
 vector<int> btns;
+bool octal=false;
+bool backspace=false;
 
-void addPress(std::set<ll> from,std::set<ll>& to){
+void processToken(const string& s){
+    if(s=="[oct]")octal=true;
+    else if(s=="[bksp]")backspace=true;
+    else if(s.size()==3)btns.push_back(s[1]-'0');
+    else if(s[1]=='*')mults.push_back(s[2]-'0');
+    else if(s[1]=='/')divs.push_back(s[2]-'0');
+    else if(s[2]=='-')swaps.push_back({s[1]-'0',s[4]-'0'});
+    else throw;
+}
+
+void addPress(std::set<ll>& to){
+    std::set<ll> from=to;
+
     for(ll n:from){
-        //noop
-        to.insert(n);
-        //backspace
-        to.insert(n/10);
+        if(backspace)to.insert(n/10);
         for(int mult:mults)to.insert(n*mult);
         for(int div:divs)to.insert(n/div);
         for(int btn:btns)to.insert(n*10+btn);
@@ -34,58 +73,36 @@ void addPress(std::set<ll> from,std::set<ll>& to){
             }
             to.insert(stoll(s));
         }
-        to.insert(std::stoll(std::format("{:o}", n)));
+        if(octal)to.insert(std::stoll(std::format("{:o}", n)));
     }
 
 }
 
 int main(){
-    std::ifstream file("input");
-    std::string line;
+    auto start = std::chrono::high_resolution_clock::now();
 
-    if (!file.is_open()) {
-        std::cerr << "Could not open file!\n";
-        return 1;
+    string input=grabInput()[0];
+    vector<string>tokens=separateOn(input,' ');
+
+    for(string& token:tokens){
+        processToken(token);
     }
-
-    vector<string> input;
-    while (std::getline(file,line)){
-        input.push_back(line);
-    }
-    file.close();
-
-    ll ans=0;
-    
-    //I would parse input, but hard-coding it is faster and I'm solving this at a late hour with a terrible migraine
-
-    mults.push_back(9);
-    //backspacce
-    swaps.push_back({1,9});
-    btns.push_back(9);
-    swaps.push_back({0,6});
-    mults.push_back(8);
-    btns.push_back(2);
-    divs.push_back(3);
-    //octal
-
 
     std::set<ll> avalible;
     avalible.insert(0);
 
-    addPress(avalible,avalible);
-    for(int n:avalible)cout<<n<<",";
-    cout<<"\n";
-    addPress(avalible,avalible);
-    for(int n:avalible)cout<<n<<",";
-    cout<<"\n";
-    addPress(avalible,avalible);
-    for(int n:avalible)cout<<n<<",";
-    cout<<"\n";
+    addPress(avalible);
+    addPress(avalible);
+    addPress(avalible);
     
+    ll ans=0;
     for(int n:avalible)ans+=n;
-    
 
-    cout<<"\n\n>>> " << ans << " <<<\n\n";
+
+    auto end = std::chrono::high_resolution_clock::now();
+    auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+
+    cout<<"\n\nanswer: >>> " << ans << " <<< Took "<<milliseconds<<" milliseconds"<<endl<<endl;
 
     return 0;
 }
